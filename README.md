@@ -40,38 +40,6 @@ V3.9.6.2 針對專案 ZIP 還原與圖片來源做了安全強化：
 - `docs/SECURITY_FIX_REPORT.txt`
 - `docs/SECURITY_REGRESSION_RESULTS.json`
 
-## GitHub Pages 部署
-
-本儲存庫已附：
-
-```text
-.github/workflows/deploy.yml
-```
-
-上傳到 GitHub 後，請到：
-
-**Settings → Pages → Build and deployment → Source → GitHub Actions**
-
-之後只要 push / 上傳到 `main` 分支，GitHub Actions 就會自動部署網站。
-
-完整操作請看：`docs/GITHUB_PAGES_DEPLOY_GUIDE.md`
-
-## 專案結構
-
-```text
-index.html
-vendor/
-  jszip.min.js
-桌牌名單_Excel匯入範例.xlsx
-.github/
-  workflows/
-    deploy.yml
-README.md
-SECURITY.md
-PRIVACY.md
-CHANGELOG.md
-docs/
-```
 
 ## 使用提醒
 
