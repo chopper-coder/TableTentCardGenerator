@@ -1,0 +1,1095 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'nonce-tent-card-v3962'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fff7ec">
+<title>桌上立牌產生器 V3.9.6.2｜Security Hardening Edition</title>
+<script src="vendor/jszip.min.js"></script>
+<style>
+:root{
+  --bg:#fff8fb;--panel:#fff;--line:#f0d5df;--text:#6b4454;--muted:#9a7483;
+  --accent:#f59bb6;--accent-dark:#d77493;--soft:#fff2f7;--shadow:0 18px 42px rgba(189,111,145,.14);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:"Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;background:linear-gradient(180deg,#fffdfd,#fff4f8);color:var(--text)}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+body{font-size:16px;overflow:hidden}
+.app{height:100vh;display:grid;grid-template-rows:auto 1fr;min-height:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:20}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}.brand-mark{width:56px;height:56px;border-radius:16px;background:linear-gradient(180deg,#ffe4ec,#ffd3e0);border:1px solid #f3c1d0;display:grid;place-items:center;flex:0 0 auto}.brand-mark svg{width:42px;height:42px}.brand h1{margin:0;font-size:23px;line-height:1.1}.brand small{display:block;color:var(--muted);font-size:13px;font-weight:800;margin-top:4px}.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btn{border:1px solid var(--line);background:#fff;color:var(--text);border-radius:13px;padding:9px 13px;font-weight:900;transition:.15s}.btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(189,111,145,.10)}.btn.primary{background:var(--accent);border-color:#ef8baa;color:#fff}.btn.soft{background:var(--soft);border-color:#f3c8d6;color:#9f5d73}.btn.danger{background:#fff8f8;border-color:#f1cbcb;color:#ae4d4d}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.main{min-height:0;display:grid;grid-template-columns:minmax(370px,480px) 1fr;gap:16px;padding:16px;overflow:hidden}
+.sidebar,.workspace{min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:23px;box-shadow:var(--shadow);overflow:hidden}
+.sidebar{display:grid;grid-template-rows:auto 1fr}.sidebar-head{padding:13px 15px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fffafd,#fff4f8);display:flex;align-items:center;justify-content:space-between;gap:8px}.sidebar-head strong{font-size:17px}.sidebar-head small{display:block;color:var(--muted);font-size:12px;margin-top:3px}.badge{display:inline-flex;align-items:center;justify-content:center;padding:5px 9px;border-radius:999px;background:#fff0f5;color:#c26282;border:1px solid #f2cad7;font-size:11px;font-weight:900}
+.sidebar-scroll{min-height:0;overflow-y:auto;overflow-x:hidden;padding:12px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;scrollbar-color:#e8aac0 #fff0f5}.sidebar-scroll::-webkit-scrollbar{width:11px}.sidebar-scroll::-webkit-scrollbar-track{background:#fff0f5;border-radius:999px}.sidebar-scroll::-webkit-scrollbar-thumb{background:#e8aac0;border-radius:999px;border:2px solid #fff0f5}
+details.section{border:1px solid var(--line);border-radius:17px;background:#fff;overflow:hidden;flex:0 0 auto}details.section>summary{list-style:none;padding:13px 15px;cursor:pointer;font-size:17px;font-weight:950;display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(180deg,#fffefe,#fff6fa);color:#774e5e}details.section>summary::-webkit-details-marker{display:none}.sum-left{display:flex;align-items:center;gap:9px}.sum-icon{width:31px;height:31px;border-radius:11px;background:#fff0f5;border:1px solid #f6d4df;display:grid;place-items:center;font-size:17px}.sum-arrow{width:27px;height:27px;border-radius:999px;background:#fff0f5;border:1px solid #f2ccd8;display:grid;place-items:center;color:#ba6682;transition:transform .15s}details[open] .sum-arrow{transform:rotate(180deg)}.section-body{padding:15px}
+.field{margin-bottom:11px}.field:last-child{margin-bottom:0}label{display:block;font-size:14px;color:#825d6c;font-weight:900;margin-bottom:6px}input[type=text],input[type=number],select,textarea{width:100%;border:1px solid #efd4dd;border-radius:11px;padding:10px 11px;background:#fffefe;color:var(--text);outline:none;font-size:15px}input:focus,select:focus,textarea:focus{border-color:#ef9cb7;box-shadow:0 0 0 3px rgba(245,155,182,.14)}textarea{resize:vertical;min-height:94px}.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.switch{display:flex;align-items:center;gap:7px;font-size:14px;color:#6c5060;font-weight:850}.switch input{width:18px;height:18px;accent-color:var(--accent)}
+.choice-grid,.size-grid,.category-grid,.preset-grid{display:grid;gap:8px}.choice-grid{grid-template-columns:1fr 1fr}.size-grid{grid-template-columns:repeat(3,1fr)}.category-grid{grid-template-columns:repeat(3,1fr)}.preset-grid{grid-template-columns:1fr 1fr}.choice,.size-btn,.category-btn,.preset-btn{border:1px solid var(--line);background:#fff9fb;border-radius:13px;padding:10px;text-align:left;transition:.15s}.choice.active,.size-btn.active,.category-btn.active,.preset-btn.active.active{background:#fff0f5;border-color:#ef9cb7}.choice-title{font-size:13px;font-weight:950}.choice-desc{font-size:11px;color:var(--muted);margin-top:2px}.preset-thumb{height:52px;background:#fff;border:1px solid #ddd;border-radius:9px;position:relative;overflow:hidden;margin-bottom:6px}.thumb-line,.thumb-box,.thumb-bar,.thumb-corner{position:absolute}.thumb-line{height:4px;background:#444;border-radius:4px}.thumb-box{inset:6px;border:2px solid #555}.thumb-box.inner{inset:11px;border:1px solid #999}.thumb-bar.top{left:8px;right:8px;top:7px;height:5px;background:#d7d7d7}.thumb-bar.left{left:7px;top:7px;bottom:7px;width:6px;background:#d7d7d7}.thumb-corner{width:16px;height:16px;border-left:3px solid #777;border-top:3px solid #777}
+.notice{font-size:12px;color:#6c7d90;background:#fbfcff;border:1px dashed #cedeef;border-radius:11px;padding:9px;line-height:1.55}.notice.ok{background:#f7fcf7;border-color:#c8e2ca;color:#4d754f}.notice.warn{background:#fff9ed;border-color:#eddaa9;color:#8a671c}
+.list{display:flex;flex-direction:column;gap:8px;max-height:310px;overflow:auto}.person{border:1px solid var(--line);border-radius:11px;background:#fff9fb;padding:8px;display:grid;grid-template-columns:1fr auto;gap:7px;align-items:center}.person.active{background:#fff0f5;border-color:#ef9cb7}.person-name{font-size:14px;font-weight:950}.person-meta{font-size:11px;color:var(--muted);margin-top:2px}.mini-actions{display:flex;gap:2px}.mini-btn{border:0;background:transparent;padding:6px;border-radius:7px}.mini-btn:hover{background:#fff0f5}.saved-list{display:flex;flex-direction:column;gap:7px;margin-top:9px}.saved-item{border:1px solid var(--line);border-radius:11px;background:#fff9fb;padding:8px;display:grid;grid-template-columns:1fr auto auto;gap:7px;align-items:center}.saved-name{font-size:13px;font-weight:900}
+.workspace{display:grid;grid-template-rows:auto 1fr;min-height:0}.toolbar{padding:11px 13px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:linear-gradient(180deg,#fffefe,#fff7fa)}.toolbar-title{font-size:16px;font-weight:950}.toolbar-sub{font-size:12px;color:var(--muted);margin-top:3px}.zoom{display:flex;align-items:center;gap:6px}.zoom button{width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:10px;font-weight:900;color:#8b6070}.stage{min-height:0;overflow:auto;padding:24px;display:grid;place-items:start center;background:radial-gradient(circle at 1px 1px,#f4dbe5 1px,transparent 1px);background-size:18px 18px}.page-wrap{transform-origin:top center}.a4{width:210mm;height:297mm;background:#fff;box-shadow:0 18px 48px rgba(189,111,145,.15);position:relative;overflow:hidden;print-color-adjust:exact;-webkit-print-color-adjust:exact}.page-label{position:absolute;right:4mm;top:3mm;font-size:8px;color:#b48a99;z-index:8}
+.paper-unit{position:absolute;background:#fff}.glue-strip{position:absolute;left:0;right:0;background:linear-gradient(180deg,#fffdfc,#fff7f6);border:.18mm dashed #d5b5ae;display:flex;align-items:center;justify-content:flex-end;padding:0 3mm;color:#b47b6d;font-size:8px;font-weight:800;letter-spacing:.02em;overflow:hidden}.glue-strip.top{top:0}.glue-strip.bottom{bottom:0}.glue-strip span{white-space:nowrap}.fold-row{position:absolute;left:0;right:0;height:89mm}.fold-guide,.glue-guide{position:absolute;left:0;right:0;border-top:.32mm dashed #9aa9ba;z-index:8}.fold-guide span,.glue-guide span{position:absolute;left:2mm;top:-2.4mm;background:#fff;padding:0 2mm;color:#718198;font-size:8px}.base-note{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#7f8086;font-size:11px;font-weight:800;text-align:center;padding:0 4mm}.base-note img{max-width:50%;max-height:60%;object-fit:contain}.face{position:absolute;inset:0;overflow:hidden}.face.flipped{transform:rotate(180deg)}
+.card-shell{width:100%;height:100%;position:relative;background:#fff;overflow:hidden}.card-shell.editing{outline:2px solid #ef9cb7;outline-offset:-2px}.card{position:absolute;inset:0;background:#fff;color:#111;overflow:hidden}.card-bg{position:absolute;inset:0;z-index:1;overflow:hidden}.card-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.card-bg-overlay{position:absolute;inset:0;background:#000;pointer-events:none;z-index:2}
+.safe-line,.content{z-index:3}.safe-line{pointer-events:none}.content{pointer-events:none}.move-item,.card-image{pointer-events:auto}.safe-line{position:absolute;inset:7mm;border:.2mm dashed #b8c9df}.content{position:absolute;inset:0}.move-item{position:absolute;transform:translate(-50%,-50%);max-width:76%;width:max-content;text-align:center;line-height:1.08;white-space:pre-wrap;word-break:break-word;color:#111;touch-action:none}.move-item.editable{cursor:move;background:rgba(255,255,255,.84);border:1px dashed transparent;border-radius:7px;padding:3px 5px}.move-item.editable:hover,.move-item.editable.active{border-color:#ef9cb7;background:rgba(255,247,250,.95)}
+.card-image{position:absolute;object-fit:contain;touch-action:none;z-index:3}.card-image.editable{cursor:move;border:1px dashed transparent;border-radius:7px}.card-image.editable:hover,.card-image.editable.active{border-color:#ef9cb7;background:rgba(255,247,250,.5)}.card-image.bg-mode{inset:0;width:100%!important;height:100%!important;object-fit:cover;border:none;border-radius:0;cursor:default;background:none;z-index:1}.card-shell.locked .move-item.editable,.card-shell.locked .card-image.editable{cursor:default}.card-shell.locked .move-item.editable:hover,.card-shell.locked .card-image.editable:hover{border-color:transparent;background:transparent}
+.snap-v,.snap-h{position:absolute;background:rgba(230,91,133,.22);pointer-events:none;display:none;z-index:20}.snap-v{top:5%;bottom:5%;left:50%;width:2px}.snap-h{left:5%;right:5%;top:50%;height:2px}.card-shell.snap-x .snap-v,.card-shell.snap-y .snap-h{display:block}.card-shell.snap-y .snap-v{display:none}.card-shell.snap-x .snap-v{display:block}.card-shell.snap-y .snap-h{display:block}
+.cut-box{position:absolute;border:.27mm dashed #c7d0db;z-index:5}.cut-label{position:absolute;font-size:8px;color:#7f8b98;background:#fff;padding:0 2px;z-index:6}.acrylic-card{position:absolute;overflow:hidden}
+.modal-backdrop{position:fixed;inset:0;background:rgba(45,28,38,.30);display:none;align-items:center;justify-content:center;padding:18px;z-index:80}.modal-backdrop.show{display:flex}.modal{width:min(460px,100%);background:#fff;border:1px solid var(--line);border-radius:21px;box-shadow:0 22px 55px rgba(0,0,0,.18);overflow:hidden}.modal-head{padding:14px 16px;border-bottom:1px solid var(--line);background:#fff6fa;display:flex;align-items:center;justify-content:space-between}.modal-head strong{font-size:18px}.modal-body{padding:16px}.modal-foot{padding:13px 16px;border-top:1px solid var(--line);background:#fffafd;display:flex;justify-content:flex-end;gap:8px}.hidden{display:none!important}
+@media(max-width:980px){body{overflow:auto}.app{height:auto;min-height:100vh}.main{grid-template-columns:1fr;overflow:visible}.sidebar{max-height:75vh}.workspace{min-height:72vh}.topbar{position:static}}
+@media(max-width:720px){.topbar{flex-direction:column;align-items:flex-start}.actions{justify-content:flex-start}.row,.row3,.choice-grid,.size-grid,.category-grid,.preset-grid{grid-template-columns:1fr}.main{padding:8px}.stage{padding:12px}}
+
+.pdf-busy{opacity:.7;pointer-events:none}
+
+.pdf-preview-backdrop{align-items:flex-start;overflow:auto;padding:22px}
+.pdf-preview-modal{width:min(1120px,100%);max-height:calc(100vh - 44px);display:grid;grid-template-rows:auto auto 1fr auto;background:#fffefb;border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 70px rgba(55,38,29,.24);overflow:hidden}
+.pdf-preview-summary{padding:10px 16px;background:#fff9f2;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted);line-height:1.55}
+.pdf-preview-pages{min-height:0;overflow:auto;padding:18px;background:#eee9e3;display:flex;flex-direction:column;align-items:center;gap:18px}
+.pdf-preview-page{width:min(100%,760px);flex:0 0 auto;background:#fff;border-radius:10px;box-shadow:0 14px 34px rgba(54,39,29,.16);overflow:hidden}
+.pdf-preview-page canvas{display:block;width:100%;height:auto;background:#fff}
+.pdf-preview-page-label{padding:7px 10px;background:#fffaf5;border-bottom:1px solid #eadfd5;font-size:12px;font-weight:900;color:#765545}
+.project-busy{opacity:.65;pointer-events:none}
+
+/* V3.9.2 Excel Preview, Performance & Version History */
+.recovery-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.recovery-status{margin-top:9px}
+.pdf-preview-modal{grid-template-rows:auto auto auto 1fr auto}
+.pdf-preview-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 13px;background:#fffdf9;border-bottom:1px solid var(--line)}
+.pdf-preview-tools .tool-group{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.pdf-preview-tools select{width:auto;min-width:118px;padding:7px 9px;font-size:12px}
+.pdf-preview-body{min-height:0;display:grid;grid-template-columns:150px minmax(0,1fr);overflow:hidden;background:#eee9e3}
+.pdf-preview-thumbs{min-height:0;overflow:auto;padding:10px;background:#f8f4ef;border-right:1px solid #ddd3c8;display:flex;flex-direction:column;gap:9px}
+.pdf-thumb{border:1px solid #e5d8cc;background:#fff;border-radius:9px;padding:6px;cursor:pointer;text-align:left;box-shadow:0 4px 10px rgba(54,39,29,.06)}
+.pdf-thumb.active{border-color:#dc907a;background:#fff5ef;box-shadow:0 0 0 2px rgba(220,144,122,.14)}
+.pdf-thumb canvas{display:block;width:100%;height:auto;border:1px solid #eee;background:#fff}.pdf-thumb-label{font-size:10px;font-weight:900;color:#765545;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdf-preview-pages{padding:18px;align-items:center}.pdf-preview-page{transition:width .16s ease;scroll-margin-top:16px}
+.pdf-preview-pages.zoom-25 .pdf-preview-page{width:250px}.pdf-preview-pages.zoom-50 .pdf-preview-page{width:420px}.pdf-preview-pages.zoom-75 .pdf-preview-page{width:620px}.pdf-preview-pages.zoom-100 .pdf-preview-page{width:820px}.pdf-preview-pages.fit-page .pdf-preview-page{width:min(100%,540px)}.pdf-preview-pages.fit-width .pdf-preview-page{width:min(100%,900px)}
+.pdf-preview-thumbs.hidden{display:none}.pdf-preview-body.no-thumbs{grid-template-columns:1fr}
+@media(max-width:720px){.pdf-preview-body{grid-template-columns:92px minmax(0,1fr)}.pdf-preview-thumbs{padding:6px}.pdf-preview-tools{align-items:flex-start}.pdf-preview-pages.zoom-100 .pdf-preview-page{width:760px}}
+
+
+.size-status.ok,.safety-status.ok,.cut-status.ok{background:#eef8f2;border-color:#cfe4d5;color:#56735e}
+.size-status.warn,.safety-status.warn,.cut-status.warn{background:#fff4ef;border-color:#f0c9b8;color:#9a5f45}
+.move-item.unsafe-text{border-color:#f4a261 !important;background:rgba(255,243,230,.97)!important;box-shadow:0 0 0 2px rgba(244,162,97,.16)}
+.saved-style-item{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.saved-style-name{font-weight:800;color:#6b5460}
+.saved-style-meta{font-size:12px;color:#9d8890}
+.cut-preview-body{max-height:68vh;overflow:auto;display:grid;gap:14px;padding:6px 2px}
+.cut-page{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:var(--shadow)}
+.cut-page h4{margin:0 0 10px;font-size:14px;color:#7e5f5e}.cut-canvas{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:10px;background:#fff}
+.cut-preview-summary{padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#fffaf6;color:#7e5f5e;font-size:13px;margin-bottom:10px}
+
+</style>
+
+<style id="v31-redesign">
+:root{
+  --bg:#fffaf3;
+  --panel:#fffefb;
+  --panel-2:#fff9f1;
+  --line:#efd9c3;
+  --line-soft:#f4e6d8;
+  --text:#5c3928;
+  --muted:#8f7868;
+  --accent:#e58f88;
+  --accent-dark:#c86f68;
+  --soft:#fff1e8;
+  --mint:#e8f5ed;
+  --blue:#eef7fb;
+  --lav:#f4efff;
+  --yellow:#fff6dd;
+  --shadow:0 14px 36px rgba(116,78,49,.12);
+  --shadow-soft:0 8px 22px rgba(116,78,49,.08);
+  --sidebar-width:430px;
+}
+html,body{
+  background:
+    radial-gradient(circle at 10% 6%,rgba(247,197,202,.22),transparent 23%),
+    radial-gradient(circle at 92% 16%,rgba(188,218,200,.22),transparent 22%),
+    linear-gradient(180deg,#fffaf3 0%,#fffdf9 55%,#fff7eb 100%);
+  color:var(--text);
+}
+.topbar{
+  margin:12px 14px 0;
+  border:1px solid rgba(239,217,195,.95);
+  border-radius:24px;
+  background:rgba(255,254,251,.94);
+  box-shadow:var(--shadow-soft);
+  min-height:78px;
+  padding:10px 14px 10px 16px;
+}
+.brand-mark{
+  width:50px;height:50px;border-radius:16px;
+  background:linear-gradient(145deg,#fff2e8,#ffe3df);
+  border-color:#f0cbbf;
+}
+.brand h1{font-size:21px;letter-spacing:.01em}
+.brand small{color:var(--muted);font-size:12px}
+.btn{
+  border-color:var(--line);
+  border-radius:14px;
+  background:#fffefb;
+  color:#6f4a38;
+  padding:10px 13px;
+  box-shadow:0 3px 10px rgba(116,78,49,.05);
+}
+.btn:hover{box-shadow:0 8px 18px rgba(116,78,49,.10)}
+.btn.primary{
+  background:linear-gradient(135deg,#e9918c,#d97975);
+  border-color:#d97975;
+  box-shadow:0 7px 16px rgba(207,114,107,.20);
+}
+.btn.soft{background:linear-gradient(180deg,#fff7f0,#ffede6);border-color:#efd3c6;color:#8a5846}
+.main{
+  grid-template-columns:var(--sidebar-width) 14px minmax(0,1fr);
+  gap:0;
+  padding:14px;
+}
+.sidebar,.workspace{
+  border-color:var(--line);
+  background:rgba(255,254,251,.97);
+  box-shadow:var(--shadow);
+}
+.sidebar{
+  border-radius:24px 0 0 24px;
+  grid-template-rows:auto auto 1fr;
+}
+.workspace{
+  border-radius:0 24px 24px 0;
+}
+.sidebar-head{
+  min-height:78px;
+  padding:14px 15px;
+  background:
+    radial-gradient(circle at 92% 12%,rgba(188,218,200,.22),transparent 34%),
+    linear-gradient(135deg,#fffaf0,#fff2f5 58%,#f7f0ff);
+  border-bottom-color:var(--line);
+}
+.sidebar-title-wrap{display:flex;align-items:center;gap:11px;min-width:0}
+.sidebar-cat{
+  width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;
+  border-radius:15px;background:#fff7ee;border:1px solid #efd8c9;
+  font-size:23px;box-shadow:0 4px 12px rgba(116,78,49,.07)
+}
+.sidebar-head strong{font-size:18px;color:#654332}
+.sidebar-head small{font-size:12px;color:var(--muted)}
+.badge{background:#fff8f3;border-color:#eab8a9;color:#c46f63;padding:6px 10px}
+.sidebar-shortcuts{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:7px;
+  padding:9px 11px;
+  background:rgba(255,254,251,.96);
+  border-bottom:1px solid var(--line);
+}
+.sidebar-shortcuts button{
+  border:1px solid var(--line-soft);
+  background:#fffaf5;
+  color:#74513f;
+  border-radius:12px;
+  padding:8px 6px;
+  font-size:12px;
+  font-weight:900;
+}
+.sidebar-shortcuts button:hover{background:#fff0e8;border-color:#eac8b5}
+.sidebar-scroll{
+  padding:11px;
+  gap:10px;
+  scrollbar-color:#ddb69f #fff4e9;
+}
+.sidebar-scroll::-webkit-scrollbar-track{background:#fff4e9}
+.sidebar-scroll::-webkit-scrollbar-thumb{background:#ddb69f;border-color:#fff4e9}
+details.section{
+  border-color:var(--line-soft);
+  border-radius:18px;
+  box-shadow:0 5px 14px rgba(116,78,49,.045);
+}
+details.section>summary{
+  color:#6d4a39;
+  background:linear-gradient(180deg,#fffefb,#fff9f2);
+  font-size:16px;
+  padding:13px 14px;
+}
+.sum-icon{
+  width:31px;height:31px;
+  background:#fff3ea;border-color:#f0dbc9;
+}
+.sum-arrow{
+  background:#fff7ef;border-color:#efdcca;color:#b1775e;
+}
+.section-body{padding:14px}
+label{color:#755443;font-size:13px}
+input[type=text],input[type=number],select,textarea{
+  border-color:#eadbce;
+  background:#fffefb;
+  color:#5c3928;
+  border-radius:12px;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:#e4a48f;
+  box-shadow:0 0 0 3px rgba(228,164,143,.14);
+}
+.choice,.size-btn,.category-btn,.preset-btn{
+  background:#fffaf6;
+  border-color:#ecdfd4;
+  border-radius:14px;
+}
+.choice.active,.size-btn.active,.category-btn.active,.preset-btn.active.active{
+  background:#fff0e8;border-color:#e5a88f;
+}
+.category-btn:nth-child(1){background:#fff3ec}
+.category-btn:nth-child(2){background:#f5f1ff}
+.category-btn:nth-child(3){background:#eef8f2}
+.category-btn.active{box-shadow:inset 0 0 0 1px rgba(202,120,94,.15)}
+.notice{
+  background:#fffaf5;
+  border-color:#ead7c6;
+  color:#7f695c;
+}
+.notice.ok{background:#eff8f1;border-color:#cfe3d5;color:#58745e}
+.notice.warn{background:#fff7e7;border-color:#ecd6a8;color:#886822}
+.person,.saved-item{background:#fffaf6;border-color:#eadfd7}
+.person.active{background:#fff0e8;border-color:#e5a88f}
+.workspace{position:relative}
+.toolbar{
+  min-height:78px;
+  padding:12px 15px;
+  background:
+    radial-gradient(circle at 12% 0%,rgba(247,197,202,.18),transparent 36%),
+    linear-gradient(180deg,#fffefb,#fff9f1);
+  border-bottom-color:var(--line);
+}
+.workspace-title-wrap{display:flex;align-items:center;gap:10px;min-width:0}
+.workspace-icon{
+  width:40px;height:40px;display:grid;place-items:center;flex:0 0 40px;
+  border-radius:14px;background:#fff1e8;border:1px solid #efd5c7;color:#cf7868;font-size:21px
+}
+.toolbar-title{font-size:17px;color:#654332}
+.toolbar-sub{color:var(--muted)}
+.toolbar-right{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+.workspace-chip{
+  display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border-radius:999px;
+  background:#fffaf4;border:1px solid #ead9ca;color:#7b5a48;font-size:11px;font-weight:900
+}
+.zoom button{border-color:#ead9ca;background:#fffefb;color:#7d5c49}
+.stage{
+  padding:26px;
+  background:
+    radial-gradient(circle at 1px 1px,rgba(151,125,110,.13) 1px,transparent 1px) 0 0/20px 20px,
+    linear-gradient(180deg,#f8f4ef,#f5f1ec);
+}
+.a4{box-shadow:0 20px 50px rgba(86,63,48,.16)}
+.resizer{
+  position:relative;
+  min-width:14px;
+  height:100%;
+  cursor:col-resize;
+  background:linear-gradient(180deg,#f8e7de,#edd5c9);
+  border-left:1px solid #ead2c5;
+  border-right:1px solid #e3c7b9;
+  z-index:22;
+  user-select:none;
+  touch-action:none;
+}
+.resizer::before{
+  content:"🐾";
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:36px;height:72px;display:flex;align-items:center;justify-content:center;
+  border-radius:999px;background:linear-gradient(180deg,#fffaf4,#fff0e7);
+  border:1px solid #e7c9ba;color:#aa7057;font-size:22px;
+  box-shadow:0 7px 18px rgba(116,78,49,.13);
+}
+.resizer::after{
+  content:"↔";
+  position:absolute;left:50%;top:calc(50% + 23px);transform:translateX(-50%);
+  color:#a86d55;font-size:11px;font-weight:950;
+}
+.resizer:hover::before,.resizer.active::before{background:#ffe9df}
+body.resizing{cursor:col-resize;user-select:none}
+.modal{
+  border-color:var(--line);
+  background:#fffefb;
+  box-shadow:0 24px 60px rgba(86,63,48,.20)
+}
+.modal-head,.modal-foot{background:#fff9f2;border-color:var(--line)}
+@media(max-width:980px){
+  .main{grid-template-columns:1fr;gap:12px;padding:10px}
+  .resizer{display:none}
+  .sidebar,.workspace{border-radius:22px}
+  .sidebar{min-height:48vh}
+  .workspace{min-height:70vh}
+  .topbar{margin:8px}
+}
+@media(max-width:720px){
+  .workspace-chip{display:none}
+  .sidebar-shortcuts{grid-template-columns:repeat(4,1fr)}
+}
+
+
+.size-status.ok,.safety-status.ok,.cut-status.ok{background:#eef8f2;border-color:#cfe4d5;color:#56735e}
+.size-status.warn,.safety-status.warn,.cut-status.warn{background:#fff4ef;border-color:#f0c9b8;color:#9a5f45}
+.move-item.unsafe-text{border-color:#f4a261 !important;background:rgba(255,243,230,.97)!important;box-shadow:0 0 0 2px rgba(244,162,97,.16)}
+.saved-style-item{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.saved-style-name{font-weight:800;color:#6b5460}
+.saved-style-meta{font-size:12px;color:#9d8890}
+.cut-preview-body{max-height:68vh;overflow:auto;display:grid;gap:14px;padding:6px 2px}
+.cut-page{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:var(--shadow)}
+.cut-page h4{margin:0 0 10px;font-size:14px;color:#7e5f5e}.cut-canvas{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:10px;background:#fff}
+.cut-preview-summary{padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#fffaf6;color:#7e5f5e;font-size:13px;margin-bottom:10px}
+
+</style>
+
+<style>
+/* V3.9.4 Style Controls / Custom Size / Overlay */
+.excel-preview-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.excel-stat{border:1px solid var(--line);border-radius:14px;background:#fffaf6;padding:10px;text-align:center}.excel-stat strong{display:block;font-size:22px;color:#6b4938}.excel-stat span{font-size:11px;color:var(--muted);font-weight:800}
+.excel-issue-list{max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff;padding:9px;line-height:1.55;font-size:13px}.excel-issue-list .issue{padding:5px 7px;border-bottom:1px dashed #eee0d5}.excel-issue-list .issue:last-child{border-bottom:0}
+.performance-note{margin-top:8px}.perf-active{background:#eef8f2!important;border-color:#cfe4d5!important;color:#52715c!important}
+.version-list{display:flex;flex-direction:column;gap:7px;margin-top:10px;max-height:260px;overflow:auto}.version-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:13px;background:#fffaf6;padding:9px}.version-row strong{display:block;font-size:13px}.version-row small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.version-empty{font-size:12px;color:var(--muted)}
+.pdf-progress-wrap{padding:16px}.pdf-progress-track{height:14px;border-radius:999px;background:#f0e6de;overflow:hidden;border:1px solid #e3d3c8}.pdf-progress-bar{height:100%;width:0;background:linear-gradient(90deg,#e78e88,#d8706a);transition:width .16s ease}.pdf-progress-text{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:12px;color:var(--muted)}
+.performance-window-note{margin:0 auto 12px;max-width:680px;text-align:center;padding:8px 11px;border-radius:999px;background:#eef8f2;border:1px solid #cfe4d5;color:#56735e;font-size:12px;font-weight:900}
+.color-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.color-field input[type=color]{height:44px;padding:4px;border-radius:11px;background:#fff}.size-note{margin-top:8px}.size-custom-wrap{margin-top:8px;padding:10px;border:1px dashed var(--line);border-radius:12px;background:#fffaf6}
+@media(max-width:720px){.excel-preview-grid{grid-template-columns:1fr 1fr}.color-grid{grid-template-columns:1fr}}
+
+.size-status.ok,.safety-status.ok,.cut-status.ok{background:#eef8f2;border-color:#cfe4d5;color:#56735e}
+.size-status.warn,.safety-status.warn,.cut-status.warn{background:#fff4ef;border-color:#f0c9b8;color:#9a5f45}
+.move-item.unsafe-text{border-color:#f4a261 !important;background:rgba(255,243,230,.97)!important;box-shadow:0 0 0 2px rgba(244,162,97,.16)}
+.saved-style-item{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.saved-style-name{font-weight:800;color:#6b5460}
+.saved-style-meta{font-size:12px;color:#9d8890}
+.cut-preview-body{max-height:68vh;overflow:auto;display:grid;gap:14px;padding:6px 2px}
+.cut-page{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:var(--shadow)}
+.cut-page h4{margin:0 0 10px;font-size:14px;color:#7e5f5e}.cut-canvas{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:10px;background:#fff}
+.cut-preview-summary{padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#fffaf6;color:#7e5f5e;font-size:13px;margin-bottom:10px}
+
+</style>
+
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M24 36 35 16 44 34M56 34 66 16 76 36" fill="#ffe7ee" stroke="#e58fab" stroke-width="4" stroke-linejoin="round"/><rect x="18" y="28" width="64" height="52" rx="16" fill="#fff8fb" stroke="#e58fab" stroke-width="4"/><ellipse cx="39" cy="49" rx="4" ry="5.5" fill="#704557"/><ellipse cx="61" cy="49" rx="4" ry="5.5" fill="#704557"/><path d="M46 58 q4 4 8 0 q-1 7 -4 7 q-3 0 -4 -7z" fill="#ff9cb8"/><path d="M28 58 h12 M60 58 h12" stroke="#b27287" stroke-width="3" stroke-linecap="round"/></svg>
+    </div>
+    <div><h1>桌上立牌產生器</h1><small>V3.9.6.2｜Security Hardening Edition</small></div>
+  </div>
+  <div class="actions">
+    <button class="btn" id="addBtn" type="button">＋ 新增下一位</button>
+    <button class="btn" id="undoBtn" type="button">↶ 復原</button>
+    <button class="btn" id="redoBtn" type="button">↷ 重做</button>
+    <button class="btn soft" id="cutPreviewBtn" type="button">✂ 裁切預覽</button><button class="btn soft" id="pngBtn" type="button">🖼 匯出 PNG</button><button class="btn soft" id="pdfPreviewBtn" type="button">👁 PDF 完整預覽</button>
+    <button class="btn primary" id="pdfBtn" type="button">⬇ 產生 PDF</button>
+  </div>
+</header>
+<main class="main">
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <div class="sidebar-title-wrap">
+        <div class="sidebar-cat" aria-hidden="true">🐱</div>
+        <div><strong>桌牌工作區</strong><small>名單、尺寸、圖片、專案備份與 PDF 輸出集中在這裡。</small></div>
+      </div>
+      <span class="badge" id="modeBadge">紙本模式</span>
+    </div>
+    <nav class="sidebar-shortcuts" aria-label="工作區快速跳轉">
+      <button type="button" data-jump="sectionRoster">📝 名單</button>
+      <button type="button" data-jump="sectionDesign">✨ 範本</button>
+      <button type="button" data-jump="sectionPrint">📄 PDF</button>
+      <button type="button" data-jump="sectionProject">📦 備份</button>
+    </nav>
+    <div class="sidebar-scroll">
+      <details class="section" id="sectionPrint" open>
+        <summary><span class="sum-left"><span class="sum-icon">🖨️</span>1. 成品與 PDF</span><span class="sum-arrow">⌃</span></summary>
+        <div class="section-body">
+          <div class="choice-grid" id="productGrid">
+            <button class="choice active" data-product="paper" type="button"><div class="choice-title">三角紙本桌牌</div><div class="choice-desc">一頁可放 1 或 2 張</div></button>
+            <button class="choice" data-product="acrylic" type="button"><div class="choice-title">壓克力插卡</div><div class="choice-desc">依尺寸自動排版</div></button>
+          </div>
+          <div class="field only-paper" style="margin-top:10px"><label>紙本每頁</label><select id="paperPerPage"><option value="1">1 張 / A4</option><option value="2">2 張 / A4</option></select></div>
+          <div class="row only-paper"><div class="field"><label>紙本尺寸模式</label><select id="paperSizeMode"><option value="auto">自動符合 A4</option><option value="custom">自訂尺寸</option></select></div><div class="field"><label>尺寸說明</label><div class="notice size-note" id="paperSizeNotice">目前使用預設紙本尺寸。</div></div></div>
+          <div class="row only-paper"><div class="field"><label>紙本面板寬度（mm）</label><input id="paperWidth" type="number" min="60" max="190" step="1"></div><div class="field"><label>紙本面板高度（mm）</label><input id="paperHeight" type="number" min="40" max="92" step="1"></div></div>
+          <div class="row only-paper"><div class="field"><label>上 / 下雙面膠高度</label><select id="glueHeight"><option value="8">8 mm</option><option value="10" selected>10 mm</option><option value="12">12 mm</option></select></div><div class="field"><label>&nbsp;</label><label class="switch"><input id="showGlueText" type="checkbox" checked> 顯示雙面膠文字</label></div></div>
+          <div class="row only-paper"><div class="field"><label>底座區內容</label><select id="baseMode"><option value="blank">留白</option><option value="text" selected>活動名稱</option><option value="logo">Logo</option></select></div><div class="field"><label>活動名稱</label><input id="baseText" type="text" placeholder="例如：政府採購研習"></div></div>
+          <div class="field only-paper"><label>底座 Logo（選擇 Logo 時使用）</label><div class="inline"><input id="baseLogoUpload" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><button class="btn danger" id="baseLogoRemove" type="button">移除底座 Logo</button></div></div>
+          <div class="field only-acrylic hidden" style="margin-top:10px"><label>插卡尺寸</label><div class="size-grid" id="sizeGrid"><button class="size-btn" data-size="115x70" type="button"><div class="choice-title">1 號</div><div class="choice-desc">115×70</div></button><button class="size-btn active" data-size="130x70" type="button"><div class="choice-title">2 號</div><div class="choice-desc">130×70</div></button><button class="size-btn" data-size="175x70" type="button"><div class="choice-title">3 號</div><div class="choice-desc">175×70</div></button><button class="size-btn" data-size="custom" type="button"><div class="choice-title">自訂</div><div class="choice-desc">自選寬高</div></button></div><div class="size-custom-wrap hidden" id="customAcrylicSizeWrap"><div class="row"><div class="field"><label>自訂寬度（mm）</label><input id="customSizeW" type="number" min="60" max="190" step="1"></div><div class="field"><label>自訂高度（mm）</label><input id="customSizeH" type="number" min="40" max="120" step="1"></div></div><div class="notice size-note" id="customAcrylicNotice">自訂插卡尺寸會自動重新計算每頁排列數量。</div></div></div>
+          <div class="row"><div class="field"><label>PDF 範圍</label><select id="printScope"><option value="all">全部桌牌</option><option value="selected">目前這張</option></select></div><div class="field"><label>&nbsp;</label><label class="switch"><input id="showGuides" type="checkbox"> 安全邊界 / 折線</label></div></div>
+          <div class="field"><label class="switch"><input id="layoutLock" type="checkbox"> 鎖定版面</label></div>
+        </div>
+      </details>
+
+      <details class="section" id="sectionRoster" open>
+        <summary><span class="sum-left"><span class="sum-icon">📝</span>2. 名單與內容</span><span class="sum-arrow">⌃</span></summary>
+        <div class="section-body">
+          <div class="field"><label>姓名</label><input id="name" type="text"></div>
+          <div class="field"><label>職稱</label><input id="title" type="text"></div>
+          <div class="field"><label>單位</label><input id="unit" type="text"></div>
+          <div class="notice">右側文字可直接拖曳。對姓名、職稱或單位<strong>點兩下</strong>，可同時修改內容、字型與文字大小。</div>
+          <div class="field" style="margin-top:14px"><label>批次名單（每行：姓名 | 職稱 | 單位）</label><textarea id="batch"></textarea></div>
+          <div class="inline"><button class="btn soft" id="replaceBtn" type="button">取代名單</button><button class="btn soft" id="appendBtn" type="button">＋ 加入名單</button><button class="btn soft" id="excelBtn" type="button">📥 匯入 Excel</button><a class="btn soft" id="excelSampleBtn" href="桌牌名單_Excel匯入範例.xlsx" download="桌牌名單_Excel匯入範例.xlsx">⬇ Excel 範例</a><input id="excelFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div>
+          <div class="notice warn" id="excelFormatNotice" style="margin-top:10px"><strong>Excel 僅接受本工具範本格式：</strong>工作表名稱必須為「桌牌名單」，第一列固定為「姓名｜職稱｜單位」，不可增加、刪除或調換欄位。格式不符時不會匯入，也不會覆蓋目前名單。</div>
+          <div class="field performance-note"><label>大量名單效能模式</label><select id="performanceMode"><option value="auto">自動（80 張以上啟用）</option><option value="on">開啟</option><option value="off">關閉</option></select><div class="notice" id="performanceStatus" style="margin-top:7px">一般預覽模式。</div></div>
+          <div class="notice" id="batchStatus" style="margin-top:10px">尚未輸入批次名單。</div>
+          <div class="field" style="margin-top:14px"><label>桌牌名單搜尋</label><input id="searchInput" type="text" placeholder="輸入姓名"></div>
+          <div class="field"><label>桌牌名單</label><div class="list" id="peopleList"></div><div class="notice" id="peopleCount" style="margin-top:10px"></div></div>
+        </div>
+      </details>
+
+      <details class="section" id="sectionDesign" open>
+        <summary><span class="sum-left"><span class="sum-icon">✨</span>3. 文字與圖片</span><span class="sum-arrow">⌃</span></summary>
+        <div class="section-body">
+          <div class="color-grid" style="margin-top:10px"><div class="field color-field"><label>姓名顏色</label><input id="nameColor" type="color" value="#111111"></div><div class="field color-field"><label>職稱顏色</label><input id="titleColor" type="color" value="#111111"></div><div class="field color-field"><label>單位顏色</label><input id="unitColor" type="color" value="#333333"></div></div>
+          <div class="tools"><button class="btn soft" id="resetLayoutBtn" type="button">↺ 恢復預設版面</button><button class="btn soft" id="applyAllBtn" type="button">套用目前桌牌版面到所有桌牌</button><button class="btn soft" id="applyAppearanceAllBtn" type="button">套用文字顏色到全部</button></div>
+          <div class="row" style="margin-top:14px">
+            <div class="field"><label>圖片套用範圍</label><select id="imageScope"><option value="current">目前桌牌</option><option value="all">全部桌牌</option></select></div>
+            <div class="field"><label>圖片用途</label><select id="imageMode"><option value="foreground">前景圖案 / Logo</option><option value="background">底圖背景</option></select></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>圖片大小（mm）</label><input id="imageSize" type="number" min="6" max="60" step="1"></div>
+            <div class="field"><label>圖片透明度（%）</label><input id="imageOpacity" type="number" min="0" max="100" step="1"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>圖片旋轉（度）</label><input id="imageRotation" type="number" min="-180" max="180" step="1"></div>
+            <div class="field"><label>底圖顯示方式</label><select id="imageFit"><option value="cover">填滿裁切</option><option value="contain">完整顯示</option></select></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>底圖亮度（%）</label><input id="imageBrightness" type="number" min="20" max="200" step="5"></div>
+            <div class="field"><label>底圖模糊（px）</label><input id="imageBlur" type="number" min="0" max="12" step="1"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>背景圖暗化遮罩（%）</label><input id="imageOverlay" type="number" min="0" max="80" step="5"></div>
+            <div class="field"><label>說明</label><div class="notice size-note">套用在底圖背景上，可讓白字或深色邊框更清楚。</div></div>
+          </div>
+          <div class="field"><label>上傳自己的圖片 / Logo</label><input id="imageUpload" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></div>
+          <div class="inline"><button class="btn soft" id="copyImageAllBtn" type="button">套用目前圖片到全部</button><button class="btn danger" id="removeImageBtn" type="button">移除圖片</button></div>
+          <div class="notice" style="margin-top:10px">前景圖片可直接在右側桌牌拖曳；雙擊圖片可調整大小、透明度、旋轉或移除。若切換成底圖背景，可直接在右側空白處拖曳改變底圖焦點，並可選擇「填滿裁切」或「完整顯示」。</div>
+          <div class="field" style="margin-top:14px"><label>儲存常用版面</label><div class="inline"><input id="formatName" type="text" placeholder="例如：主管會議"><button class="btn soft" id="saveFormatBtn" type="button">儲存</button></div><div class="saved-list" id="savedFormats"></div></div>
+          <div class="field" style="margin-top:14px"><label>儲存常用尺寸</label><div class="inline"><input id="stylePresetName" type="text" placeholder="例如：A4 雙張 94×89"><button class="btn soft" id="saveStylePresetBtn" type="button">儲存尺寸</button></div><div class="saved-list" id="savedStylePresets"></div></div>
+        </div>
+      </details>
+
+      <details class="section" id="sectionProject">
+        <summary><span class="sum-left"><span class="sum-icon">📦</span>4. 專案備份</span><span class="sum-arrow">⌃</span></summary>
+        <div class="section-body">
+          <div class="notice">ZIP 備份會保存名單、版面、字型、字級、圖片、圖片透明度／旋轉與常用版面，可在同一工具中完整還原。</div>
+          <div class="notice warn" style="margin-top:8px"><strong>本機資料提醒：</strong>姓名、職稱、單位與上傳圖片會儲存在此瀏覽器的本機儲存空間。若使用共用電腦，完成後建議按「清除所有記錄」。</div>
+          <div class="inline" style="margin-top:10px">
+            <button class="btn soft" id="backupProjectBtn" type="button">⬇ 匯出專案 ZIP</button>
+            <button class="btn soft" id="restoreProjectBtn" type="button">↥ 還原專案 ZIP</button>
+            <input id="restoreProjectFile" type="file" accept=".zip,application/zip" hidden>
+          </div>
+          <div class="notice" id="projectStatus" style="margin-top:10px">目前專案會自動儲存在本機瀏覽器。</div>
+          <div class="recovery-actions"><button class="btn soft" id="saveRecoveryBtn" type="button">💾 建立復原點</button><button class="btn soft" id="restoreRecoveryBtn" type="button">↺ 還原最近復原點</button><button class="btn danger" id="clearRecoveryBtn" type="button">清除復原點</button></div>
+          <div class="notice recovery-status" id="recoveryStatus">尚未檢查自動復原點。</div>
+          <div style="margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)"><div class="inline"><strong style="font-size:14px">版本歷史</strong><button class="btn soft" id="saveVersionBtn" type="button">＋ 儲存目前版本</button><button class="btn danger" id="clearVersionsBtn" type="button">清除版本</button></div><div class="notice" style="margin-top:8px">自動保留最近 10 個重要版本，例如 Excel 匯入前、套用全部版面前，以及定期自動快照。</div><div class="version-list" id="versionList"></div></div>
+          <div style="margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)"><button class="btn danger" id="clearAllRecordsBtn" type="button">🧹 清除所有記錄</button><div class="notice warn" style="margin-top:8px">會清除目前名單、常用版面、自動復原點與本機已儲存的舊版本專案資料；內建範本與 Excel 範例檔不受影響。</div></div>
+        </div>
+      </details>
+    </div>
+  </aside>
+
+  <div class="resizer" id="splitResizer" role="separator" aria-label="調整左右工作區寬度" aria-orientation="vertical" tabindex="0"></div>
+
+  <section class="workspace">
+    <div class="toolbar">
+      <div class="workspace-title-wrap">
+        <div class="workspace-icon">✦</div>
+        <div><div class="toolbar-title">桌牌設計畫布</div><div class="toolbar-sub" id="previewInfo"></div></div>
+      </div>
+      <div class="toolbar-right">
+        <span class="workspace-chip">拖曳調位置</span>
+        <span class="workspace-chip">雙擊改文字</span>
+        <div class="zoom"><button id="zoomOut" type="button" aria-label="縮小">－</button><strong id="zoomText">58%</strong><button id="zoomIn" type="button" aria-label="放大">＋</button></div>
+      </div>
+    </div>
+    <div class="stage"><div id="previewRoot"></div></div>
+  </section>
+</main>
+</div>
+
+<div class="modal-backdrop" id="textModal">
+  <div class="modal">
+    <div class="modal-head"><strong id="textModalTitle">編輯文字</strong><button class="btn" id="textModalClose" type="button">關閉</button></div>
+    <div class="modal-body">
+      <div class="field"><label>內容</label><input id="modalText" type="text"></div>
+      <div class="field"><label>字型</label><select id="modalFont"><option value='"Microsoft JhengHei","Noto Sans TC",sans-serif'>微軟正黑體</option><option value='"Noto Sans TC","Microsoft JhengHei",sans-serif'>Noto Sans TC / 思源黑體</option><option value='"DFKai-SB","BiauKai",serif'>標楷體</option><option value='Arial,"Microsoft JhengHei",sans-serif'>Arial</option></select></div>
+      <div class="row">
+        <div class="field"><label>文字大小</label><input id="modalSize" type="number" min="8" max="180" step="1"></div>
+        <div class="field"><label>文字粗細</label><select id="modalWeight"><option value="400">一般 400</option><option value="500">中等 500</option><option value="600">半粗 600</option><option value="700">粗體 700</option><option value="800">特粗 800</option><option value="900">最粗 900</option></select></div>
+      </div>
+      <div class="field color-field"><label>文字顏色</label><input id="modalColor" type="color" value="#111111"></div>
+    </div>
+    <div class="modal-foot"><button class="btn soft" id="modalReset" type="button">此欄位恢復預設</button><button class="btn primary" id="modalSave" type="button">套用</button></div>
+  </div>
+</div>
+<div class="modal-backdrop" id="imageModal">
+  <div class="modal">
+    <div class="modal-head"><strong>編輯圖案</strong><button class="btn" id="imageModalClose" type="button">關閉</button></div>
+    <div class="modal-body">
+      <div class="field"><label>圖案大小（mm）</label><input id="imageModalSize" type="number" min="6" max="60" step="1"></div>
+      <div class="row">
+        <div class="field"><label>透明度（%）</label><input id="imageModalOpacity" type="number" min="0" max="100" step="1"></div>
+        <div class="field"><label>旋轉（度）</label><input id="imageModalRotation" type="number" min="-180" max="180" step="1"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>圖片用途</label><select id="imageModalMode"><option value="foreground">前景圖案 / Logo</option><option value="background">底圖背景</option></select></div>
+        <div class="field"><label>底圖顯示方式</label><select id="imageModalFit"><option value="cover">填滿裁切</option><option value="contain">完整顯示</option></select></div>
+      </div>
+      <div class="field"><label>套用範圍</label><select id="imageModalScope"><option value="current">目前桌牌</option><option value="all">全部有圖片的桌牌</option></select></div>
+    </div>
+    <div class="modal-foot"><button class="btn danger" id="imageModalRemove" type="button">移除圖案</button><button class="btn primary" id="imageModalSave" type="button">套用</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop pdf-preview-backdrop" id="pdfPreviewModal">
+  <div class="pdf-preview-modal">
+    <div class="modal-head"><strong>PDF 產生前完整預覽</strong><button class="btn" id="pdfPreviewClose" type="button">關閉</button></div>
+    <div class="pdf-preview-summary" id="pdfPreviewSummary"></div>
+    <div class="pdf-preview-tools"><div class="tool-group"><strong style="font-size:12px">預覽比例</strong><select id="pdfPreviewZoom"><option value="fit-width">適合寬度</option><option value="fit-page">適合整頁</option><option value="25">25%</option><option value="50">50%</option><option value="75">75%</option><option value="100">100%</option></select><button class="btn soft" id="pdfThumbToggle" type="button">縮圖列</button></div><div class="tool-group"><span class="badge" id="pdfPreviewPageNow">第 1 頁</span></div></div>
+    <div class="pdf-preview-body" id="pdfPreviewBody"><div class="pdf-preview-thumbs" id="pdfPreviewThumbs"></div><div class="pdf-preview-pages fit-width" id="pdfPreviewPages"></div></div>
+    <div class="modal-foot"><button class="btn" id="pdfPreviewCloseBottom" type="button">返回修改</button><button class="btn primary" id="pdfPreviewGenerate" type="button">確認並產生 PDF</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="excelPreviewModal">
+  <div class="modal" style="max-width:720px;width:min(720px,94vw)">
+    <div class="modal-head"><strong>Excel 匯入前預覽</strong><button class="btn" id="excelPreviewClose" type="button">關閉</button></div>
+    <div class="modal-body">
+      <div class="notice" id="excelPreviewFile"></div>
+      <div class="excel-preview-grid"><div class="excel-stat"><strong id="excelStatTotal">0</strong><span>資料筆數</span></div><div class="excel-stat"><strong id="excelStatValid">0</strong><span>可匯入</span></div><div class="excel-stat"><strong id="excelStatBlank">0</strong><span>姓名空白</span></div><div class="excel-stat"><strong id="excelStatDuplicate">0</strong><span>重複姓名</span></div></div>
+      <div class="notice" id="excelPreviewSummary"></div>
+      <div class="field" style="margin-top:12px"><label>檢查結果</label><div class="excel-issue-list" id="excelPreviewIssues"></div></div>
+    </div>
+    <div class="modal-foot"><button class="btn" id="excelPreviewCancel" type="button">取消</button><button class="btn primary" id="excelPreviewConfirm" type="button">確認匯入並取代名單</button></div>
+  </div>
+</div>
+<div class="modal-backdrop" id="pdfProgressModal">
+  <div class="modal" style="max-width:520px;width:min(520px,94vw)">
+    <div class="modal-head"><strong>PDF 產生進度</strong><span class="badge" id="pdfProgressPercent">0%</span></div>
+    <div class="pdf-progress-wrap"><div class="pdf-progress-track"><div class="pdf-progress-bar" id="pdfProgressBar"></div></div><div class="pdf-progress-text"><span id="pdfProgressStatus">準備中…</span><span id="pdfProgressPage">0 / 0</span></div></div>
+    <div class="modal-foot"><button class="btn danger" id="pdfCancelBtn" type="button">取消產生</button><button class="btn" id="pdfProgressClose" type="button" disabled>關閉</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="cutPreviewModal">
+  <div class="modal large">
+    <div class="modal-head"><strong>列印前實際裁切預覽</strong><button class="btn" id="cutPreviewClose" type="button">關閉</button></div>
+    <div class="modal-body">
+      <div class="cut-preview-summary" id="cutPreviewSummary">正在準備裁切預覽…</div>
+      <div class="cut-preview-body" id="cutPreviewBody"></div>
+      <div class="notice cut-status" id="cutPreviewStatus" style="margin-top:10px">尚未產生裁切預覽。</div>
+    </div>
+    <div class="modal-foot"><button class="btn" id="cutPreviewCloseBottom" type="button">返回修改</button><button class="btn primary" id="cutPreviewExportPng" type="button">匯出目前桌牌 PNG</button></div>
+  </div>
+</div>
+
+<script nonce="tent-card-v3962">
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const uid=()=> (globalThis.crypto?.randomUUID ? crypto.randomUUID() : 'id-'+Date.now()+'-'+Math.random().toString(16).slice(2));
+const clone=v=>JSON.parse(JSON.stringify(v));
+const DEFAULT_FONT='"Microsoft JhengHei","Noto Sans TC",sans-serif';
+const DEFAULT_POS={name:{x:50,y:35},title:{x:50,y:52},unit:{x:50,y:69},image:{x:85,y:20}};
+const DEFAULT_SIZE={name:54,title:24,unit:18,image:18};
+const DEFAULT_WEIGHT={name:900,title:700,unit:500};
+const DEFAULT_TEXT_COLOR={name:'#111111',title:'#111111',unit:'#333333'};
+const DEFAULT_BORDER_COLOR='#777777';
+const DEFAULT_BORDER_WIDTH=.4;
+const DEFAULT_IMAGE_OPACITY=1;
+const DEFAULT_IMAGE_ROTATION=0;
+const DEFAULT_IMAGE_OVERLAY=0;
+const MAX_ARCHIVE_BYTES=20*1024*1024;
+const MAX_PROJECT_JSON_BYTES=40*1024*1024;
+const MAX_XLSX_XML_BYTES=20*1024*1024;
+const MAX_IMAGE_BYTES=12*1024*1024;
+const STORAGE_KEYS={state:'tentCardState',formats:'tentCardFormats',styles:'tentCardStylePresets',versions:'tentCardVersionSnapshots',recovery:'tentCardRecoveryPoint',sidebar:'tentCardSidebarWidth'};
+const ALLOWED_FONTS=[DEFAULT_FONT,'"Noto Sans TC","Microsoft JhengHei",sans-serif','"DFKai-SB","BiauKai",serif','Arial,"Microsoft JhengHei",sans-serif'];
+function normalizeSafeId(value){const s=String(value||'');return /^[A-Za-z0-9_-]{1,128}$/.test(s)?s:uid();}
+function normalizeFont(value){const s=String(value||'');return ALLOWED_FONTS.includes(s)?s:DEFAULT_FONT;}
+function normalizeStylePresetData(x){const src=x&&typeof x==='object'?x:{};const product=src.product==='acrylic'?'acrylic':'paper';const size=(src.size==='custom'||Object.prototype.hasOwnProperty.call(SIZES,src.size))?src.size:'130x70';return{id:normalizeSafeId(src.id),name:String(src.name||'未命名尺寸'),product,paperPerPage:[1,2].includes(Number(src.paperPerPage))?Number(src.paperPerPage):1,paperSizeMode:src.paperSizeMode==='custom'?'custom':'auto',paperCustom:{w:clamp(src.paperCustom?.w,60,190,190),h:clamp(src.paperCustom?.h,40,92,89)},size,customSize:{w:clamp(src.customSize?.w,60,190,130),h:clamp(src.customSize?.h,40,120,70)},sizeLabel:String(src.sizeLabel||''),colors:{name:normalizeColor(src.colors?.name,DEFAULT_TEXT_COLOR.name),title:normalizeColor(src.colors?.title,DEFAULT_TEXT_COLOR.title),unit:normalizeColor(src.colors?.unit,DEFAULT_TEXT_COLOR.unit)}};}
+function imageDataByteLength(value){const s=String(value||'');const comma=s.indexOf(',');if(comma<0)return Infinity;const b64=s.slice(comma+1);const padding=(b64.endsWith('==')?2:b64.endsWith('=')?1:0);return Math.floor(b64.length*3/4)-padding;}
+function sanitizeImageDataUri(value){const s=String(value||'').trim();if(!s)return'';if(!/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/i.test(s))return'';const bytes=imageDataByteLength(s);if(!Number.isFinite(bytes)||bytes<1||bytes>MAX_IMAGE_BYTES)return'';return s;}
+function safeImageAttr(value){const s=sanitizeImageDataUri(value);return s?esc(s):'';}
+function assertInputFileSize(file,label='檔案'){if(!file)throw new Error(`未選擇${label}`);if(Number(file.size)>MAX_ARCHIVE_BYTES)throw new Error(`${label}超過 20 MB 安全上限，請縮小檔案後再試。`);}
+function assertImageFile(file){if(!file)throw new Error('未選擇圖片');if(!['image/png','image/jpeg','image/webp','image/gif'].includes(String(file.type||'').toLowerCase()))throw new Error('只接受 PNG、JPG/JPEG、WebP、GIF 圖片。');if(Number(file.size)>MAX_IMAGE_BYTES)throw new Error('圖片超過 12 MB 安全上限，請先縮小圖片。');}
+function zipEntryUncompressedSize(entry){const n=Number(entry?._data?.uncompressedSize);return Number.isFinite(n)&&n>=0?n:null;}
+async function readZipTextLimited(entry,label,maxBytes){if(!entry)throw new Error(`找不到 ${label}`);const meta=zipEntryUncompressedSize(entry);if(meta!==null&&meta>maxBytes)throw new Error(`${label} 解壓後超過安全上限。`);const value=await entry.async('text');const bytes=new TextEncoder().encode(value).byteLength;if(bytes>maxBytes)throw new Error(`${label} 解壓後超過安全上限。`);return value;}
+function normalizeFormatData(f){const src=f&&typeof f==='object'?f:{};return{fonts:{name:normalizeFont(src.fonts?.name),title:normalizeFont(src.fonts?.title),unit:normalizeFont(src.fonts?.unit)},weights:clone(src.weights||DEFAULT_WEIGHT),colors:clone(src.colors||DEFAULT_TEXT_COLOR),sizes:clone(src.sizes||DEFAULT_SIZE),pos:clone(src.pos||DEFAULT_POS),imageData:sanitizeImageDataUri(src.imageData),imageMode:src.imageMode==='background'?'background':'foreground',imageFit:src.imageFit==='contain'?'contain':'cover',imageOpacity:clamp(src.imageOpacity,0,1,DEFAULT_IMAGE_OPACITY),imageRotation:clamp(src.imageRotation,-180,180,DEFAULT_IMAGE_ROTATION),imageBrightness:clamp(src.imageBrightness,20,200,100),imageBlur:clamp(src.imageBlur,0,12,0),imageOverlay:clamp(src.imageOverlay,0,80,DEFAULT_IMAGE_OVERLAY)};}
+
+const FIELD_LABEL={name:'姓名',title:'職稱',unit:'單位'};
+const PAPER_FACE_H=89;
+const SIZES={"115x70":{label:'1 號',w:115,h:70},"130x70":{label:'2 號',w:130,h:70},"175x70":{label:'3 號',w:175,h:70}};
+const measureCanvas=document.createElement('canvas');const mctx=measureCanvas.getContext('2d');
+let state={product:'paper',paperPerPage:2,paperSizeMode:'auto',paperCustom:{w:94,h:89},size:'130x70',customSize:{w:130,h:70},printScope:'all',showGuides:true,layoutLock:false,imageScope:'current',glueHeight:10,showGlueText:true,baseMode:'text',baseText:'活動名稱',baseLogoData:'',category:'meeting',performanceMode:'auto',zoom:.58,search:'',people:[],activeId:null};
+let savedFormats=[];let savedStylePresets=[];let historyPast=[],historyFuture=[],historyLock=false;let drag=null;let modalTarget=null;let imageModalTarget=null;let pendingExcelImport=null;let versionSnapshots=[];let autoVersionTimer=null;let pdfGeneration={running:false,cancel:false};
+function makePerson(name='王小明',title='主任',unit='行政科'){return{id:uid(),name,title,unit,template:'plain',fonts:{name:DEFAULT_FONT,title:DEFAULT_FONT,unit:DEFAULT_FONT},weights:clone(DEFAULT_WEIGHT),colors:clone(DEFAULT_TEXT_COLOR),borderColor:DEFAULT_BORDER_COLOR,borderWidth:DEFAULT_BORDER_WIDTH,sizes:{name:DEFAULT_SIZE.name,title:DEFAULT_SIZE.title,unit:DEFAULT_SIZE.unit,image:DEFAULT_SIZE.image},pos:clone(DEFAULT_POS),imageData:'',imageMode:'foreground',imageFit:'cover',imageOpacity:DEFAULT_IMAGE_OPACITY,imageRotation:DEFAULT_IMAGE_ROTATION,imageBrightness:100,imageBlur:0,imageOverlay:DEFAULT_IMAGE_OVERLAY};}
+if(!state.people.length){state.people=[makePerson()];state.activeId=state.people[0].id;}
+function esc(v=''){return String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));}
+function clamp(v,min,max,d){v=Number(v);if(Number.isNaN(v))v=d;return Math.max(min,Math.min(max,v));}
+function active(){return state.people.find(p=>p.id===state.activeId)||state.people[0];}
+function normalizeColor(v,fallback='#111111'){const s=String(v||'').trim();return /^#([0-9a-fA-F]{6})$/.test(s)?s.toLowerCase():fallback;}
+function textColorOf(p,key){return normalizeColor(p.colors?.[key],DEFAULT_TEXT_COLOR[key]||'#111111');}
+function paperAutoWidth(){return state.paperPerPage===1?190:(210-16-6)/2;}
+function paperMaxHeight(){return (297-Number(state.glueHeight||10)*2)/3;}
+function paperFaceSize(){const maxW=paperAutoWidth(),maxH=paperMaxHeight();if(state.paperSizeMode==='custom')return{w:clamp(state.paperCustom?.w,60,maxW,maxW),h:clamp(state.paperCustom?.h,40,maxH,PAPER_FACE_H)};return{w:maxW,h:PAPER_FACE_H};}
+function acrylicSize(){if(state.size==='custom')return{label:'自訂',w:clamp(state.customSize?.w,60,190,130),h:clamp(state.customSize?.h,40,120,70)};return SIZES[state.size]||SIZES['130x70'];}
+function normalizePerson(p){const q=makePerson();q.id=normalizeSafeId(p.id);q.name=String(p.name||'');q.title=String(p.title||'');q.unit=String(p.unit||'');q.template='plain';q.fonts={name:normalizeFont(p.fonts?.name),title:normalizeFont(p.fonts?.title),unit:normalizeFont(p.fonts?.unit)};q.weights={name:clamp(p.weights?.name,400,900,DEFAULT_WEIGHT.name),title:clamp(p.weights?.title,400,900,DEFAULT_WEIGHT.title),unit:clamp(p.weights?.unit,400,900,DEFAULT_WEIGHT.unit)};q.colors={name:normalizeColor(p.colors?.name,DEFAULT_TEXT_COLOR.name),title:normalizeColor(p.colors?.title,DEFAULT_TEXT_COLOR.title),unit:normalizeColor(p.colors?.unit,DEFAULT_TEXT_COLOR.unit)};q.borderColor=normalizeColor(p.borderColor,DEFAULT_BORDER_COLOR);q.borderWidth=clamp(p.borderWidth,.1,1.6,DEFAULT_BORDER_WIDTH);q.sizes={name:clamp(p.sizes?.name,10,180,54),title:clamp(p.sizes?.title,8,120,24),unit:clamp(p.sizes?.unit,8,120,18),image:clamp(p.sizes?.image,6,60,18)};q.pos=clone(DEFAULT_POS);['name','title','unit','image'].forEach(k=>{if(p.pos?.[k])q.pos[k]={x:clamp(p.pos[k].x,0,100,DEFAULT_POS[k].x),y:clamp(p.pos[k].y,0,100,DEFAULT_POS[k].y)};});q.imageData=sanitizeImageDataUri(p.imageData);q.imageMode=(p.imageMode==='background'?'background':'foreground');q.imageFit=(p.imageFit==='contain'?'contain':'cover');q.imageOpacity=clamp(p.imageOpacity,0,1,DEFAULT_IMAGE_OPACITY);q.imageRotation=clamp(p.imageRotation,-180,180,DEFAULT_IMAGE_ROTATION);q.imageBrightness=clamp(p.imageBrightness,20,200,100);q.imageBlur=clamp(p.imageBlur,0,12,0);q.imageOverlay=clamp(p.imageOverlay,0,80,DEFAULT_IMAGE_OVERLAY);return q;}
+function ensureState(){if(!Array.isArray(state.people)||!state.people.length)state.people=[makePerson()];state.people=state.people.map(normalizePerson);if(!state.people.some(p=>p.id===state.activeId))state.activeId=state.people[0].id;if(!['paper','acrylic'].includes(state.product))state.product='paper';state.paperPerPage=[1,2].includes(Number(state.paperPerPage))?Number(state.paperPerPage):2;state.paperSizeMode=['auto','custom'].includes(state.paperSizeMode)?state.paperSizeMode:'auto';if(!state.paperCustom||typeof state.paperCustom!=='object')state.paperCustom={w:paperAutoWidth(),h:PAPER_FACE_H};state.paperCustom={w:clamp(state.paperCustom.w,60,paperAutoWidth(),paperAutoWidth()),h:clamp(state.paperCustom.h,40,paperMaxHeight(),PAPER_FACE_H)};if(!(state.size in SIZES)&&state.size!=='custom')state.size='130x70';if(!state.customSize||typeof state.customSize!=='object')state.customSize={w:130,h:70};state.customSize={w:clamp(state.customSize.w,60,190,130),h:clamp(state.customSize.h,40,120,70)};if(!['all','selected'].includes(state.printScope))state.printScope='all';state.showGuides=!!state.showGuides;state.layoutLock=!!state.layoutLock;state.imageScope=state.imageScope==='all'?'all':'current';state.glueHeight=[8,10,12].includes(Number(state.glueHeight))?Number(state.glueHeight):10;state.showGlueText=state.showGlueText!==false;state.baseMode=['blank','text','logo'].includes(state.baseMode)?state.baseMode:'text';state.baseText=String(state.baseText||'活動名稱');state.baseLogoData=sanitizeImageDataUri(state.baseLogoData);state.zoom=clamp(state.zoom,.28,1,.58);state.search=String(state.search||'');state.performanceMode=['auto','on','off'].includes(state.performanceMode)?state.performanceMode:'auto';if(!Array.isArray(savedFormats))savedFormats=[];savedFormats=savedFormats.filter(x=>x&&typeof x==='object').map(x=>({id:normalizeSafeId(x.id),name:String(x.name||'未命名版面'),format:normalizeFormatData(x.format)}));if(!Array.isArray(savedStylePresets))savedStylePresets=[];savedStylePresets=savedStylePresets.filter(x=>x&&typeof x==='object').map(normalizeStylePresetData);}
+function loadLocal(){try{const s=localStorage.getItem(STORAGE_KEYS.state)||localStorage.getItem('tentV395State')||localStorage.getItem('tentV394State')||localStorage.getItem('tentV393State')||localStorage.getItem('tentV392State')||localStorage.getItem('tentV391State')||localStorage.getItem('tentV39State')||localStorage.getItem('tentV38State')||localStorage.getItem('tentV37State')||localStorage.getItem('tentV36State')||localStorage.getItem('tentV35State')||localStorage.getItem('tentV34State')||localStorage.getItem('tentV33State')||localStorage.getItem('tentV32State')||localStorage.getItem('tentV30State');if(s)state={...state,...JSON.parse(s)};const f=localStorage.getItem(STORAGE_KEYS.formats)||localStorage.getItem('tentV395Formats')||localStorage.getItem('tentV394Formats')||localStorage.getItem('tentV393Formats')||localStorage.getItem('tentV392Formats')||localStorage.getItem('tentV391Formats')||localStorage.getItem('tentV39Formats')||localStorage.getItem('tentV38Formats')||localStorage.getItem('tentV37Formats')||localStorage.getItem('tentV36Formats')||localStorage.getItem('tentV35Formats')||localStorage.getItem('tentV34Formats')||localStorage.getItem('tentV33Formats')||localStorage.getItem('tentV32Formats')||localStorage.getItem('tentV30Formats');if(f)savedFormats=JSON.parse(f)||[];const sp=localStorage.getItem(STORAGE_KEYS.styles)||localStorage.getItem('tentV395StylePresets')||localStorage.getItem('tentV394StylePresets')||'[]';savedStylePresets=JSON.parse(sp)||[];state.layoutLock=false;}catch(_){} }
+function saveLocal(){try{localStorage.setItem(STORAGE_KEYS.state,JSON.stringify(state));localStorage.setItem(STORAGE_KEYS.formats,JSON.stringify(savedFormats));localStorage.setItem(STORAGE_KEYS.styles,JSON.stringify(savedStylePresets));}catch(_){} }
+const VERSION_KEY=STORAGE_KEYS.versions;
+function loadVersionSnapshots(){try{const raw=localStorage.getItem(VERSION_KEY)||localStorage.getItem('tentV395VersionSnapshots')||localStorage.getItem('tentV394VersionSnapshots')||localStorage.getItem('tentV393VersionSnapshots');versionSnapshots=raw?JSON.parse(raw):[];if(!Array.isArray(versionSnapshots))versionSnapshots=[];}catch(_){versionSnapshots=[];}versionSnapshots=versionSnapshots.filter(v=>v&&v.id&&v.snapshot).slice(0,10);}
+function saveVersionSnapshots(){try{localStorage.setItem(VERSION_KEY,JSON.stringify(versionSnapshots.slice(0,10)));}catch(err){console.warn('version history save failed',err);}}
+function createVersionSnapshot(reason='自動快照',force=false){try{const raw=snapshot();if(!force&&versionSnapshots[0]?.snapshot===raw)return false;versionSnapshots.unshift({id:uid(),savedAt:new Date().toISOString(),reason,people:state.people.length,snapshot:raw});versionSnapshots=versionSnapshots.slice(0,10);saveVersionSnapshots();renderVersionHistory();return true;}catch(err){console.warn('version snapshot failed',err);return false;}}
+function renderVersionHistory(){const box=$('#versionList');if(!box)return;if(!versionSnapshots.length){box.innerHTML='<div class="version-empty">尚無版本歷史。重要操作與定期自動快照會顯示在這裡。</div>';return;}box.innerHTML=versionSnapshots.map(v=>`<div class="version-row"><div><strong>${esc(v.reason||'版本快照')}</strong><small>${esc(formatRecoveryTime(v.savedAt))}｜${Number(v.people)||0} 張桌牌</small></div><button class="btn soft" type="button" data-restore-version="${esc(v.id)}">還原</button></div>`).join('');}
+function restoreVersionById(id){const v=versionSnapshots.find(x=>x.id===id);if(!v)return;if(!confirm(`確定還原「${v.reason}」？\n${formatRecoveryTime(v.savedAt)}｜${v.people||0} 張桌牌`))return;try{pushHistory();const o=JSON.parse(v.snapshot);state=o.state;savedFormats=o.savedFormats||[];savedStylePresets=o.savedStylePresets||[];ensureState();historyFuture=[];saveLocal();render();setProjectStatus('已還原版本歷史：'+v.reason,'ok');}catch(err){setProjectStatus('版本還原失敗：'+(err?.message||err),'warn');}}
+function clearVersionSnapshots(){if(!versionSnapshots.length)return;if(!confirm('確定清除全部版本歷史嗎？'))return;versionSnapshots=[];saveVersionSnapshots();renderVersionHistory();}
+function initVersionHistory(){loadVersionSnapshots();renderVersionHistory();autoVersionTimer=setInterval(()=>createVersionSnapshot('定期自動快照'),60000);}
+function snapshot(){return JSON.stringify({state,savedFormats,savedStylePresets});}
+function pushHistory(){if(historyLock)return;historyPast.push(snapshot());if(historyPast.length>70)historyPast.shift();historyFuture=[];}
+function restoreSnapshot(s){const o=JSON.parse(s);state=o.state;savedFormats=o.savedFormats||[];savedStylePresets=o.savedStylePresets||[];ensureState();saveLocal();render();}
+function undo(){if(!historyPast.length)return;historyFuture.push(snapshot());const s=historyPast.pop();historyLock=true;restoreSnapshot(s);historyLock=false;}
+function redo(){if(!historyFuture.length)return;historyPast.push(snapshot());const s=historyFuture.pop();historyLock=true;restoreSnapshot(s);historyLock=false;}
+function formatOf(p){return{fonts:clone(p.fonts),weights:clone(p.weights),colors:clone(p.colors),sizes:clone(p.sizes),pos:clone(p.pos),imageData:p.imageData,imageMode:p.imageMode,imageFit:p.imageFit,imageOpacity:p.imageOpacity,imageRotation:p.imageRotation,imageBrightness:p.imageBrightness,imageBlur:p.imageBlur,imageOverlay:p.imageOverlay};}
+function applyFormat(p,f){const safe=normalizeFormatData(f);p.template='plain';p.fonts=clone(safe.fonts);p.weights=clone(safe.weights);p.colors=clone(safe.colors);p.sizes=clone(safe.sizes);p.pos=clone(safe.pos);p.imageData=safe.imageData;p.imageMode=safe.imageMode;p.imageFit=safe.imageFit;p.imageOpacity=safe.imageOpacity;p.imageRotation=safe.imageRotation;p.imageBrightness=safe.imageBrightness;p.imageBlur=safe.imageBlur;p.imageOverlay=safe.imageOverlay;}
+function mutate(fn){pushHistory();fn();render();}
+function syncForm(){const p=active(),paper=paperFaceSize(),maxPaperW=paperAutoWidth(),maxPaperH=paperMaxHeight();$('#name').value=p.name;$('#title').value=p.title;$('#unit').value=p.unit;$('#paperPerPage').value=String(state.paperPerPage);$('#paperSizeMode').value=state.paperSizeMode;$('#paperWidth').value=Math.round((state.paperSizeMode==='custom'?state.paperCustom.w:paper.w)*10)/10;$('#paperHeight').value=Math.round((state.paperSizeMode==='custom'?state.paperCustom.h:paper.h)*10)/10;$('#paperWidth').disabled=state.paperSizeMode!=='custom';$('#paperHeight').disabled=state.paperSizeMode!=='custom';$('#paperSizeNotice').className='notice size-note '+(state.paperSizeMode==='custom'?'ok':'');$('#paperSizeNotice').textContent=state.paperSizeMode==='custom'?`可自訂範圍：寬 60–${maxPaperW.toFixed(1)} mm，高 40–${maxPaperH.toFixed(1)} mm｜目前 ${paper.w.toFixed(1)} × ${paper.h.toFixed(1)} mm`:`目前自動尺寸：${paper.w.toFixed(1)} × ${paper.h.toFixed(1)} mm（依 A4 與每頁張數自動配置）`;$('#printScope').value=state.printScope;$('#showGuides').checked=state.showGuides;$('#layoutLock').checked=state.layoutLock;$('#imageScope').value=state.imageScope;$('#imageMode').value=p.imageMode||'foreground';$('#imageFit').value=p.imageFit||'cover';$('#glueHeight').value=String(state.glueHeight);$('#showGlueText').checked=state.showGlueText;$('#baseMode').value=state.baseMode;$('#baseText').value=state.baseText;$('#imageSize').value=p.sizes.image;$('#imageOpacity').value=Math.round(p.imageOpacity*100);$('#imageRotation').value=p.imageRotation;$('#imageBrightness').value=p.imageBrightness;$('#imageBlur').value=p.imageBlur;$('#imageOverlay').value=p.imageOverlay;$('#nameColor').value=textColorOf(p,'name');$('#titleColor').value=textColorOf(p,'title');$('#unitColor').value=textColorOf(p,'unit');$('#customSizeW').value=state.customSize.w;$('#customSizeH').value=state.customSize.h;$('#customAcrylicNotice').textContent=`目前插卡尺寸：${acrylicSize().w} × ${acrylicSize().h} mm；會自動重新計算每頁排列數量。`;$('#customAcrylicSizeWrap').classList.toggle('hidden',state.size!=='custom');$('#searchInput').value=state.search;$('#performanceMode').value=state.performanceMode;$$('#productGrid .choice').forEach(b=>b.classList.toggle('active',b.dataset.product===state.product));$$('#sizeGrid .size-btn').forEach(b=>b.classList.toggle('active',b.dataset.size===state.size));$$('.only-paper').forEach(x=>x.classList.toggle('hidden',state.product!=='paper'));$$('.only-acrylic').forEach(x=>x.classList.toggle('hidden',state.product!=='acrylic'));$('#modeBadge').textContent=state.product==='paper'?'紙本模式':'壓克力模式';$('#zoomText').textContent=Math.round(state.zoom*100)+'%';}
+function renderPeople(){const q=state.search.trim().toLowerCase();const rows=state.people.filter(p=>!q||(p.name||'').toLowerCase().includes(q));$('#peopleList').innerHTML=rows.map(p=>{const idx=state.people.indexOf(p)+1;return`<div class="person ${p.id===state.activeId?'active':''}"><div data-open="${esc(p.id)}" style="cursor:pointer"><div class="person-name">${idx}. ${esc(p.name)||'未命名'}</div><div class="person-meta">${esc([p.title,p.unit].filter(Boolean).join('｜')||'尚無職稱 / 單位')}</div></div><div class="mini-actions"><button class="mini-btn" data-copy="${esc(p.id)}" title="複製">⧉</button><button class="mini-btn" data-delete="${esc(p.id)}" title="刪除">🗑</button></div></div>`;}).join('');$('#peopleCount').textContent=`共 ${state.people.length} 張${q?`，搜尋結果 ${rows.length} 張`:''}。`;}
+function renderFormats(){if(!savedFormats.length){$('#savedFormats').innerHTML='<div class="notice">尚未儲存常用版面。</div>';}else{$('#savedFormats').innerHTML=savedFormats.map(f=>`<div class="saved-item"><div class="saved-name">${esc(f.name)}</div><button class="btn soft" data-apply-format="${esc(f.id)}" type="button">套用</button><button class="btn danger" data-delete-format="${esc(f.id)}" type="button">刪除</button></div>`).join('');} if(!savedStylePresets.length){$('#savedStylePresets').innerHTML='<div class="notice">尚未儲存常用尺寸。</div>';}else{$('#savedStylePresets').innerHTML=savedStylePresets.map(f=>`<div class="saved-style-item"><div><div class="saved-style-name">${esc(f.name)}</div><div class="saved-style-meta">${esc(f.product==='paper'?`紙本 ${f.paperPerPage||1} 張 / ${f.paperSizeMode==='custom'?(f.paperCustom?.w||'')+'×'+(f.paperCustom?.h||'')+' mm':'自動尺寸'}`:`壓克力 ${f.size==='custom'?(f.customSize?.w||'')+'×'+(f.customSize?.h||'')+' mm':(f.sizeLabel||f.size||'')}`)}</div></div><button class="btn soft" data-apply-style-preset="${esc(f.id)}" type="button">套用</button><button class="btn danger" data-delete-style-preset="${esc(f.id)}" type="button">刪除</button></div>`).join('');}}
+function parseBatch(text){const items=[],issues=[];String(text).split(/\r?\n/).forEach((raw,i)=>{const line=raw.trim();if(!line)return;const parts=line.includes('|')?line.split('|'):line.split(',');const name=(parts[0]||'').trim(),title=(parts[1]||'').trim(),unit=(parts[2]||'').trim();if(!name){issues.push(`第 ${i+1} 行姓名空白`);return;}const p=makePerson(name,title,unit);applyFormat(p,formatOf(active()));items.push(p);if(parts.length<3)issues.push(`第 ${i+1} 行欄位不足`);});return{items,issues};}
+function renderBatchStatus(){const t=$('#batch').value;if(!t.trim()){$('#batchStatus').className='notice';$('#batchStatus').textContent='尚未輸入批次名單。';return;}const r=parseBatch(t);if(r.issues.length){$('#batchStatus').className='notice warn';$('#batchStatus').innerHTML=`可產生 ${r.items.length} 張。<br>${r.issues.slice(0,5).map(esc).join('<br>')}`;}else{$('#batchStatus').className='notice ok';$('#batchStatus').textContent=`格式正常，可產生 ${r.items.length} 張桌牌。`;}}
+function fitText(text,base,min,maxWidth,weight,font){let size=base;const family=(font||DEFAULT_FONT).split(',')[0].replaceAll('"','').trim();while(size>min){mctx.font=`${weight} ${size}px ${family}`;if(mctx.measureText(String(text)).width<=maxWidth)break;size-=1;}return Math.max(min,size);}
+function displayFontPx(p,key,wmm,hmm){const min=key==='name'?10:8,weight=p.weights?.[key]||DEFAULT_WEIGHT[key];const scale=hmm/PAPER_FACE_H;return fitText(p[key]||'',Math.max(min,p.sizes[key]*scale),min,wmm*3.78*.72,weight,p.fonts[key]);}
+function imageSrc(p){return sanitizeImageDataUri(p?.imageData);}
+function decorHtml(p){return '';}
+function textHtml(p,key,wmm,hmm,editable){const txt=(p[key]||'').trim()||(key==='name'?'未命名':'');if(!txt)return'';const pos=p.pos[key],size=displayFontPx(p,key,wmm,hmm),weight=p.weights?.[key]||DEFAULT_WEIGHT[key],fontCss=String(p.fonts[key]||DEFAULT_FONT).replaceAll('\"',"'"),color=textColorOf(p,key);return`<div class="move-item ${editable?'editable':''}" data-kind="text" data-key="${key}" data-person-id="${esc(p.id)}" style="left:${pos.x}%;top:${pos.y}%;font-family:${fontCss};font-size:${size}px;font-weight:${weight};color:${color}">${esc(txt)}</div>`;}
+function backgroundImageHtml(p,editable){const src=imageSrc(p);if(!src||p.imageMode!=='background')return'';const opacity=clamp(p.imageOpacity,0,1,1),rotation=clamp(p.imageRotation,-180,180,0),pos=p.pos.image,fit=p.imageFit==='contain'?'contain':'cover',overlay=clamp(p.imageOverlay,0,80,0)/100;return `<div class="card-bg"><img class="card-image bg-mode ${editable?'editable':''}" data-kind="image" data-person-id="${esc(p.id)}" alt="底圖" src="${safeImageAttr(src)}" style="opacity:${opacity};object-position:${pos.x}% ${pos.y}%;object-fit:${fit};filter:brightness(${clamp(p.imageBrightness,20,200,100)}%) blur(${clamp(p.imageBlur,0,12,0)}px);transform:rotate(${rotation}deg) scale(1.03)">${overlay>0?`<div class="card-bg-overlay" style="opacity:${overlay}"></div>`:''}</div>`;}
+function imageHtml(p,wmm,hmm,editable){const src=imageSrc(p);if(!src||p.imageMode==='background')return'';const pos=p.pos.image,sizeMm=p.sizes.image*(hmm/PAPER_FACE_H),opacity=clamp(p.imageOpacity,0,1,1),rotation=clamp(p.imageRotation,-180,180,0);return`<img class="card-image ${editable?'editable':''}" data-kind="image" data-person-id="${esc(p.id)}" alt="圖案" src="${safeImageAttr(src)}" style="left:${pos.x}%;top:${pos.y}%;width:${sizeMm}mm;height:${sizeMm}mm;opacity:${opacity};transform:translate(-50%,-50%) rotate(${rotation}deg)">`;}
+function cardHtml(p,wmm,hmm,interactive){return`<div class="card-shell ${interactive?'editing':''} ${state.layoutLock?'locked':''}" data-person-id="${esc(p.id)}" data-wmm="${wmm}" data-hmm="${hmm}"><div class="snap-v"></div><div class="snap-h"></div><div class="card">${backgroundImageHtml(p,interactive)}${decorHtml(p)}${state.showGuides?'<div class="safe-line"></div>':''}<div class="content">${['name','title','unit'].map(k=>textHtml(p,k,wmm,hmm,interactive)).join('')}${imageHtml(p,wmm,hmm,interactive)}</div></div></div>`;}
+function glueText(kind){if(!state.showGlueText)return '';return kind==='top'?'上方雙面膠區':'下方雙面膠區';}
+function baseContentHtml(p){if(state.baseMode==='blank')return '<div class="base-note"></div>';if(state.baseMode==='logo'){const src=sanitizeImageDataUri(state.baseLogoData);if(src)return `<div class="base-note"><img src="${safeImageAttr(src)}" alt="底座 Logo"></div>`;return '<div class="base-note">請上傳底座 Logo</div>';}return `<div class="base-note">${esc(state.baseText||'活動名稱')}</div>`;}
+function renderPaper(people){const per=state.paperPerPage,pages=[];for(let i=0;i<people.length;i+=per)pages.push(people.slice(i,i+per));const glue=Number(state.glueHeight)||10,{w:width,h:faceH}=paperFaceSize(),gap=per===1?0:6,pageWidth=per===1?width:width*2+gap,margin=(210-pageWidth)/2,totalH=faceH*3+glue*2,topOffset=(297-totalH)/2;return pages.map((group,pi)=>{let body=`<div class="page-label">第 ${pi+1} 頁 / 共 ${pages.length} 頁</div>`;group.forEach((p,idx)=>{const left=margin+idx*(width+gap);body+=`<div class="paper-unit" style="left:${left}mm;top:${topOffset}mm;width:${width}mm;height:${totalH}mm"><div class="glue-strip top" style="height:${glue}mm"><span>${glueText('top')}</span></div><div class="fold-row" style="top:${glue}mm;height:${faceH}mm"><div class="face flipped">${cardHtml(p,width,faceH,false)}</div></div><div class="fold-row" style="top:${glue+faceH}mm;height:${faceH}mm"><div class="face">${cardHtml(p,width,faceH,true)}</div></div><div class="fold-row" style="top:${glue+faceH*2}mm;height:${faceH}mm">${baseContentHtml(p)}</div><div class="glue-strip bottom" style="height:${glue}mm"><span>${glueText('bottom')}</span></div>${state.showGuides?`<div class="glue-guide" style="top:${glue}mm"><span>黏貼線</span></div><div class="fold-guide" style="top:${glue+faceH}mm"><span>折線</span></div><div class="fold-guide" style="top:${glue+faceH*2}mm"><span>折線</span></div><div class="glue-guide" style="top:${glue+faceH*3}mm"><span>黏貼線</span></div>`:''}</div>`;});return`<div class="page-wrap" style="transform:scale(${state.zoom});height:${297*state.zoom}mm;margin-bottom:${12*state.zoom}mm"><div class="a4">${body}</div></div>`;}).join('');}
+function acrylicLayout(){const s=acrylicSize(),margin=10,gap=8,pageW=210,pageH=297;const cols=Math.max(1,Math.floor((pageW-2*margin+gap)/(s.w+gap))),rows=Math.max(1,Math.floor((pageH-2*margin+gap)/(s.h+gap))),perPage=cols*rows,totalW=cols*s.w+(cols-1)*gap,totalH=rows*s.h+(rows-1)*gap,startX=(pageW-totalW)/2,startY=(pageH-totalH)/2,regions=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)regions.push({x:startX+c*(s.w+gap),y:startY+r*(s.h+gap),w:s.w,h:s.h});return{s,perPage,regions};}
+function renderAcrylic(people){const info=acrylicLayout(),pages=[];for(let i=0;i<people.length;i+=info.perPage)pages.push(people.slice(i,i+info.perPage));return pages.map((group,pi)=>{let body=`<div class="page-label">第 ${pi+1} 頁 / 共 ${pages.length} 頁</div>`;info.regions.forEach((r,i)=>{const p=group[i];if(!p)return;if(state.showGuides)body+=`<div class="cut-box" style="left:${r.x}mm;top:${r.y}mm;width:${r.w}mm;height:${r.h}mm"></div><div class="cut-label" style="left:${r.x+1}mm;top:${r.y+1}mm">${r.w}×${r.h} mm</div>`;body+=`<div class="acrylic-card" style="left:${r.x}mm;top:${r.y}mm;width:${r.w}mm;height:${r.h}mm">${cardHtml(p,r.w,r.h,true)}</div>`;});return`<div class="page-wrap" style="transform:scale(${state.zoom});height:${297*state.zoom}mm;margin-bottom:${12*state.zoom}mm"><div class="a4">${body}</div></div>`;}).join('');}
+function performanceEnabled(){return state.performanceMode==='on'||(state.performanceMode==='auto'&&state.people.length>=80);}
+function previewWindow(){const all=state.people,idx=Math.max(0,all.findIndex(p=>p.id===state.activeId));if(!performanceEnabled()||state.printScope==='selected')return{people:state.printScope==='selected'?[clone(active())]:all.map(clone),limited:false,start:0,end:all.length};let per=state.product==='paper'?state.paperPerPage:acrylicLayout().perPage;per=Math.max(1,Number(per)||1);const page=Math.floor(idx/per),totalPages=Math.ceil(all.length/per),startPage=Math.max(0,page-1),endPage=Math.min(totalPages-1,page+1),start=startPage*per,end=Math.min(all.length,(endPage+1)*per);return{people:all.slice(start,end).map(clone),limited:true,start,end,totalPages,page};}
+function renderPreview(scope=null){const effectiveScope=scope||state.printScope;if(effectiveScope==='selected'){const people=[clone(active())];$('#previewInfo').textContent=`目前：${active().name||'未命名'}｜單張預覽`;$('#previewRoot').innerHTML=state.product==='paper'?renderPaper(people):renderAcrylic(people);return;}const win=previewWindow();const perf=$('#performanceStatus');if(perf){perf.className='notice'+(win.limited?' perf-active':'');perf.textContent=win.limited?`效能模式已啟用：右側只顯示第 ${win.start+1}～${win.end} 張附近桌牌；產生 PDF 時仍會輸出全部 ${state.people.length} 張。`:`一般預覽模式：右側顯示全部 ${state.people.length} 張桌牌。`;}$('#previewInfo').textContent=`目前：${active().name||'未命名'}｜${win.limited?`效能預覽 ${win.start+1}–${win.end} / ${state.people.length}`:`共 ${state.people.length} 張`}｜拖曳文字或圖案；雙擊文字可編輯`;const rendered=state.product==='paper'?renderPaper(win.people):renderAcrylic(win.people);$('#previewRoot').innerHTML=(win.limited?`<div class="performance-window-note">大量名單效能模式：目前只渲染附近桌牌，PDF 仍會輸出完整名單</div>`:'')+rendered;}
+function collectDomSafetyIssues(){
+  const issues=[];
+  $$('#previewRoot .card-shell').forEach(shell=>{
+    const wmm=Number(shell.dataset.wmm),hmm=Number(shell.dataset.hmm);
+    if(!(wmm>0)||!(hmm>0))return;
+    const sr=shell.getBoundingClientRect();if(!sr.width||!sr.height)return;
+    const safeLeft=sr.left+(7/wmm)*sr.width,safeRight=sr.right-(7/wmm)*sr.width,safeTop=sr.top+(7/hmm)*sr.height,safeBottom=sr.bottom-(7/hmm)*sr.height;
+    shell.querySelectorAll('.move-item[data-kind="text"]').forEach(el=>{
+      el.classList.remove('unsafe-text');const er=el.getBoundingClientRect();
+      if(er.left<safeLeft||er.right>safeRight||er.top<safeTop||er.bottom>safeBottom){
+        el.classList.add('unsafe-text');const person=state.people.find(x=>x.id===el.dataset.personId),key=el.dataset.key||'name';issues.push({personId:el.dataset.personId,name:person?.name||'未命名',key,label:FIELD_LABEL[key]||key,wmm,hmm});
+      }
+    });
+  });
+  return issues;
+}
+function applySafetyWarnings(){return collectDomSafetyIssues();}
+function estimateTextSafetyIssue(p,key,wmm,hmm){
+  const raw=(p[key]||'').trim()||(key==='name'?'未命名':'');if(!raw)return false;
+  const fontPx=displayFontPx(p,key,wmm,hmm),weight=p.weights?.[key]||DEFAULT_WEIGHT[key],family=(p.fonts[key]||DEFAULT_FONT).split(',')[0].replaceAll('"','').trim();
+  const lines=raw.split(/\n/);mctx.font=`${weight} ${fontPx}px ${family}`;let maxPx=0;for(const line of lines)maxPx=Math.max(maxPx,mctx.measureText(line).width);
+  const widthMm=Math.min(wmm*.76,maxPx/3.7795275591),heightMm=(fontPx*1.12*lines.length)/3.7795275591,x=wmm*(p.pos[key].x/100),y=hmm*(p.pos[key].y/100),safe=7;
+  return x-widthMm/2<safe||x+widthMm/2>wmm-safe||y-heightMm/2<safe||y+heightMm/2>hmm-safe;
+}
+function collectSafetyIssuesForPeople(people){const size=state.product==='paper'?paperFaceSize():acrylicSize(),out=[];people.forEach((p,i)=>['name','title','unit'].forEach(key=>{if((p[key]||'').trim()&&estimateTextSafetyIssue(p,key,size.w,size.h))out.push(`第 ${i+1} 張（${p.name||'未命名'}）：${FIELD_LABEL[key]}靠近裁切／安全邊界`);}));return out;}
+function stylePresetOfCurrent(){const sz=acrylicSize();return{id:uid(),name:'',product:state.product,paperPerPage:state.paperPerPage,paperSizeMode:state.paperSizeMode,paperCustom:clone(state.paperCustom),size:state.size,customSize:clone(state.customSize),sizeLabel:sz.label||'',colors:clone(active().colors)};}
+function applyStylePreset(preset){if(!preset)return;state.product=preset.product||state.product;state.paperPerPage=[1,2].includes(Number(preset.paperPerPage))?Number(preset.paperPerPage):state.paperPerPage;state.paperSizeMode=['auto','custom'].includes(preset.paperSizeMode)?preset.paperSizeMode:state.paperSizeMode;state.paperCustom=clone(preset.paperCustom||state.paperCustom);state.size=preset.size||state.size;state.customSize=clone(preset.customSize||state.customSize);if(preset.colors)active().colors=clone(preset.colors);}
+async function exportCurrentPng(){const p=clone(active());const s=state.product==='paper'?paperFaceSize():acrylicSize();const canvas=document.createElement('canvas');canvas.width=Math.round(mm(s.w));canvas.height=Math.round(mm(s.h));const ctx=canvas.getContext('2d',{alpha:false});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);await drawCardCanvas(ctx,p,0,0,s.w,s.h,false);const url=canvas.toDataURL('image/png');const a=document.createElement('a');a.href=url;a.download=`桌牌_${(p.name||'未命名').replace(/[\/:*?"<>|]+/g,'_')}.png`;document.body.appendChild(a);a.click();a.remove();}
+async function renderCutPreview(){const modal=$('#cutPreviewModal'),body=$('#cutPreviewBody'),summary=$('#cutPreviewSummary'),status=$('#cutPreviewStatus');body.innerHTML='<div class="notice">正在產生裁切預覽…</div>';status.className='notice cut-status';status.textContent='正在產生裁切預覽…';summary.textContent='正在準備裁切預覽內容…';modal.classList.add('show');const people=state.printScope==='selected'?[clone(active())]:state.people.map(clone);const specs=pdfPageGroups(people);const pages=[];for(let i=0;i<specs.length;i++){const canvas=await renderPdfCanvas(specs[i]);const ctx=canvas.getContext('2d');ctx.save();ctx.strokeStyle='rgba(224,108,72,.9)';ctx.lineWidth=2;ctx.setLineDash([10,6]);if(specs[i].kind==='paper'){const paper=paperFaceSize(),gap=state.paperPerPage===1?0:6,pageWidth=state.paperPerPage===1?paper.w:(paper.w*2+gap),margin=(210-pageWidth)/2,glue=Number(state.glueHeight||10),totalH=paper.h*3+glue*2,top=(297-totalH)/2;specs[i].people.forEach((_,idx)=>{const left=margin+idx*(paper.w+gap);ctx.strokeRect(mm(left),mm(top),mm(paper.w),mm(totalH));});} else {const {info}=specs[i];specs[i].people.forEach((_,idx)=>{const r=info.regions[idx];if(r)ctx.strokeRect(mm(r.x),mm(r.y),mm(r.w),mm(r.h));});}ctx.restore();pages.push(canvas);}body.innerHTML=pages.map((_,i)=>`<div class="cut-page"><h4>第 ${i+1} 頁 / 共 ${pages.length} 頁</h4><canvas class="cut-canvas" id="cutPreviewCanvas${i}"></canvas></div>`).join('');pages.forEach((canvas,i)=>{const out=$('#cutPreviewCanvas'+i);out.width=canvas.width;out.height=canvas.height;out.getContext('2d').drawImage(canvas,0,0);});summary.textContent=`${state.printScope==='selected'?'目前桌牌':'全部桌牌'}｜共 ${pages.length} 頁｜紅色虛線為實際裁切外框參考`;status.className='notice cut-status ok';status.textContent='裁切預覽已完成，可先確認邊界、安全區與雙面膠位置。';}
+function closeCutPreview(){$('#cutPreviewModal').classList.remove('show');$('#cutPreviewBody').innerHTML='';}
+
+function peopleForImageScope(){return state.imageScope==='all'?state.people:[active()];}
+function applyImageChoice(imageData){const safe=sanitizeImageDataUri(imageData);peopleForImageScope().forEach(p=>{p.imageData=safe;});}
+function applyImageSize(size,scope=state.imageScope){const n=clamp(size,6,60,18);const targets=scope==='all'?state.people:[active()];targets.forEach(p=>{p.sizes.image=n;});}
+function applyImageOpacity(value,scope=state.imageScope){const n=clamp(Number(value)/100,0,1,1);const targets=scope==='all'?state.people:[active()];targets.forEach(p=>{p.imageOpacity=n;});}
+function applyImageRotation(value,scope=state.imageScope){const n=clamp(value,-180,180,0);const targets=scope==='all'?state.people:[active()];targets.forEach(p=>{p.imageRotation=n;});}
+function applyImageMode(mode,scope=state.imageScope){const value=mode==='background'?'background':'foreground';const targets=scope==='all'?state.people:[active()];targets.forEach(p=>{p.imageMode=value;});}
+function applyImageFit(fit,scope=state.imageScope){const value=fit==='contain'?'contain':'cover';const targets=scope==='all'?state.people:[active()];targets.forEach(p=>{p.imageFit=value;});}
+function applyImageBrightness(value,scope=state.imageScope){const n=clamp(value,20,200,100);const targets=scope==='all'?state.people:[active()];targets.forEach(p=>{p.imageBrightness=n;});}
+function applyImageBlur(value,scope=state.imageScope){const n=clamp(value,0,12,0);const targets=scope==='all'?state.people:[active()];targets.forEach(p=>{p.imageBlur=n;});}
+function applyImageOverlay(value,scope=state.imageScope){const n=clamp(value,0,80,0);const targets=scope==='all'?state.people:[active()];targets.forEach(p=>{p.imageOverlay=n;});}
+function openImageModal(personId){const p=state.people.find(x=>x.id===personId);if(!p||!imageSrc(p))return;imageModalTarget={personId};$('#imageModalSize').value=p.sizes.image;$('#imageModalOpacity').value=Math.round(p.imageOpacity*100);$('#imageModalRotation').value=p.imageRotation;$('#imageModalMode').value=p.imageMode||'foreground';$('#imageModalFit').value=p.imageFit||'cover';$('#imageModalScope').value='current';$('#imageModal').classList.add('show');}
+function closeImageModal(){imageModalTarget=null;$('#imageModal').classList.remove('show');}
+function render(){syncForm();renderPeople();renderFormats();renderBatchStatus();renderPreview();renderVersionHistory();applySafetyWarnings();saveLocal();}
+function elementBounds(shell,el){const sr=shell.getBoundingClientRect(),er=el.getBoundingClientRect();return{hx:er.width/2/sr.width*100,hy:er.height/2/sr.height*100};}
+function startDrag(el,e){if(state.layoutLock)return;const shell=el.closest('.card-shell');if(!shell)return;const personId=el.dataset.personId;const p=state.people.find(x=>x.id===personId);if(!p)return;state.activeId=personId;const sr=shell.getBoundingClientRect(),key=el.dataset.key||'image',startPos=clone(p.pos[key]);const b=el.dataset.kind==='image'&&p.imageMode==='background'?{hx:0,hy:0}:elementBounds(shell,el);drag={el,shell,personId,kind:el.dataset.kind,key,before:snapshot(),moved:false,startX:e.clientX,startY:e.clientY,startPos,shellRect:{left:sr.left,top:sr.top,width:sr.width,height:sr.height},bounds:b,pointerId:e.pointerId};el.classList.add('active');try{el.setPointerCapture?.(e.pointerId);}catch(_){}e.preventDefault();}
+function moveDrag(e){if(!drag||e.pointerId!==drag.pointerId)return;const p=state.people.find(x=>x.id===drag.personId);if(!p)return;const sr=drag.shellRect;if(!sr.width||!sr.height)return;const dx=(e.clientX-drag.startX)/sr.width*100,dy=(e.clientY-drag.startY)/sr.height*100;let x=drag.startPos.x+dx,y=drag.startPos.y+dy;const isBg=drag.kind==='image'&&p.imageMode==='background';if(isBg){x=clamp(x,0,100,50);y=clamp(y,0,100,50);}else{x=clamp(x,drag.bounds.hx,100-drag.bounds.hx,50);y=clamp(y,drag.bounds.hy,100-drag.bounds.hy,50);}let sx=false,sy=false;if(Math.abs(x-50)<=2.2){x=50;sx=true;}if(Math.abs(y-50)<=2.2){y=50;sy=true;}drag.shell.classList.toggle('snap-x',sx);drag.shell.classList.toggle('snap-y',sy);if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>2)drag.moved=true;p.pos[drag.key].x=x;p.pos[drag.key].y=y;if(isBg){drag.el.style.objectPosition=`${x}% ${y}%`;}else{drag.el.style.left=x+'%';drag.el.style.top=y+'%';}}
+function endDrag(e){if(!drag)return;if(e?.pointerId!==undefined&&drag.pointerId!==undefined&&e.pointerId!==drag.pointerId)return;const moved=drag.moved,before=drag.before;drag.el.classList.remove('active');drag.shell.classList.remove('snap-x','snap-y');drag=null;if(moved&&snapshot()!==before){historyPast.push(before);if(historyPast.length>70)historyPast.shift();historyFuture=[];render();}else{syncForm();renderPeople();saveLocal();}}
+function openTextModal(personId,key){const p=state.people.find(x=>x.id===personId);if(!p)return;modalTarget={personId,key};$('#textModalTitle').textContent='編輯 '+FIELD_LABEL[key];$('#modalText').value=p[key]||'';$('#modalFont').value=p.fonts[key]||DEFAULT_FONT;$('#modalSize').value=p.sizes[key]||DEFAULT_SIZE[key];$('#modalWeight').value=String(p.weights?.[key]||DEFAULT_WEIGHT[key]);$('#modalColor').value=textColorOf(p,key);$('#textModal').classList.add('show');}
+function closeTextModal(){modalTarget=null;$('#textModal').classList.remove('show');}
+function checkPerson(p){const issues=[];if(!(p.name||'').trim())issues.push('姓名空白');return issues;}
+function runChecks(scope){const people=scope==='selected'?[active()]:state.people;const out=[];people.forEach((p,i)=>checkPerson(p).forEach(m=>out.push(`第 ${i+1} 張（${p.name||'未命名'}）：${m}`)));out.push(...collectSafetyIssuesForPeople(people));return out;}
+async function importXlsx(file){
+ if(!globalThis.JSZip)throw new Error('Excel 解析元件未載入');
+ if(!file.name.toLowerCase().endsWith('.xlsx'))throw new Error('只接受本工具的 .xlsx 範本檔。請先下載「Excel 範例」。');
+ assertInputFileSize(file,'Excel 檔案');
+ const zip=await JSZip.loadAsync(await file.arrayBuffer());
+ const shared=[];const ss=zip.file('xl/sharedStrings.xml');
+ if(ss){const doc=new DOMParser().parseFromString(await readZipTextLimited(ss,'sharedStrings.xml',8*1024*1024),'application/xml');doc.querySelectorAll('si').forEach(si=>shared.push(Array.from(si.querySelectorAll('t')).map(t=>t.textContent||'').join('')));}
+ const wbFile=zip.file('xl/workbook.xml'),relFile=zip.file('xl/_rels/workbook.xml.rels');if(!wbFile||!relFile)throw new Error('這不是有效的 Excel 範本檔。');
+ const wbDoc=new DOMParser().parseFromString(await readZipTextLimited(wbFile,'workbook.xml',1024*1024),'application/xml');if(wbDoc.querySelector('parsererror'))throw new Error('Excel 工作簿內容損壞。');
+ const sheets=Array.from(wbDoc.querySelectorAll('sheet')),templateSheet=sheets.find(s=>(s.getAttribute('name')||'').trim()==='桌牌名單');if(!templateSheet)throw new Error('範本格式不符：工作表名稱必須是「桌牌名單」。請使用本工具提供的 Excel 範例檔。');
+ const rid=templateSheet.getAttribute('r:id')||templateSheet.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');const relDoc=new DOMParser().parseFromString(await readZipTextLimited(relFile,'workbook.xml.rels',1024*1024),'application/xml');const rel=Array.from(relDoc.querySelectorAll('Relationship')).find(r=>r.getAttribute('Id')===rid);if(!rel)throw new Error('範本工作表關聯資料不完整。');
+ let target=rel.getAttribute('Target')||'';target=target.replace(/^\//,'');const sheetPath=target.startsWith('xl/')?target:'xl/'+target.replace(/^\.\//,'');const sheetFile=zip.file(sheetPath);if(!sheetFile)throw new Error('找不到「桌牌名單」工作表資料。');
+ const doc=new DOMParser().parseFromString(await readZipTextLimited(sheetFile,'桌牌名單工作表',MAX_XLSX_XML_BYTES),'application/xml');if(doc.querySelector('parsererror'))throw new Error('Excel 工作表內容損壞。');
+ const rows=[];const colIndex=ref=>{const letters=(ref.match(/[A-Z]+/i)||['A'])[0].toUpperCase();let n=0;for(const ch of letters)n=n*26+(ch.charCodeAt(0)-64);return n-1;};
+ doc.querySelectorAll('sheetData row').forEach(row=>{const arr=[];row.querySelectorAll('c').forEach(c=>{const idx=colIndex(c.getAttribute('r')||'A1'),type=c.getAttribute('t')||'';let val='';if(type==='inlineStr'){val=Array.from(c.querySelectorAll('is t')).map(t=>t.textContent||'').join('');}else{const raw=c.querySelector('v')?.textContent||'';val=type==='s'?shared[Number(raw)]??'':raw;}arr[idx]=val;});rows.push(arr);});
+ if(rows.length>10001)throw new Error('Excel 名單超過 10,000 筆安全上限，請分批匯入。');
+ if(!rows.length)throw new Error('範本工作表沒有資料。');const header=(rows[0]||[]).map(v=>String(v??'').trim()),expected=['姓名','職稱','單位'],exact=expected.every((v,i)=>header[i]===v),extraHeader=header.slice(3).some(v=>String(v||'').trim()!=='');if(!exact||extraHeader)throw new Error('範本格式不符：第一列必須依序且僅能是「姓名｜職稱｜單位」。請下載本工具的 Excel 範例檔重新填寫。');
+ const fmt=formatOf(active()),people=[],blankNameRows=[],sourceRows=[],nameRows=new Map();let totalRows=0;
+ for(let i=1;i<rows.length;i++){const r=rows[i]||[],extra=r.slice(3).some(v=>String(v??'').trim()!=='');if(extra)throw new Error(`第 ${i+1} 列出現範本以外的欄位資料，已停止匯入。`);const name=String(r[0]??'').trim(),title=String(r[1]??'').trim(),unit=String(r[2]??'').trim();if(!name&&!title&&!unit)continue;totalRows++;sourceRows.push({row:i+1,name,title,unit});if(!name){blankNameRows.push(i+1);continue;}const norm=name.toLocaleLowerCase('zh-TW');if(!nameRows.has(norm))nameRows.set(norm,{name,rows:[]});nameRows.get(norm).rows.push(i+1);const p=makePerson(name,title,unit);applyFormat(p,fmt);people.push(p);}
+ if(!totalRows)throw new Error('範本中沒有可匯入的名單資料。');const duplicates=Array.from(nameRows.values()).filter(x=>x.rows.length>1);return{fileName:file.name,totalRows,validCount:people.length,blankNameRows,duplicates,people,sourceRows};
+}
+function openExcelPreview(result){pendingExcelImport=result;$('#excelStatTotal').textContent=result.totalRows;$('#excelStatValid').textContent=result.validCount;$('#excelStatBlank').textContent=result.blankNameRows.length;$('#excelStatDuplicate').textContent=result.duplicates.length;$('#excelPreviewFile').textContent=`檔案：${result.fileName}｜工作表：桌牌名單｜欄位：姓名、職稱、單位`;const problems=[];result.blankNameRows.forEach(r=>problems.push(`<div class="issue">⚠ 第 ${r} 列：姓名空白（依嚴格範本規則不可匯入）</div>`));result.duplicates.forEach(d=>problems.push(`<div class="issue">⚠ 重複姓名「${esc(d.name)}」：第 ${d.rows.join('、')} 列</div>`));if(!problems.length)problems.push('<div class="issue">✅ 範本格式與名單資料檢查正常。</div>');$('#excelPreviewIssues').innerHTML=problems.join('');const blocked=result.blankNameRows.length>0;$('#excelPreviewConfirm').disabled=blocked;$('#excelPreviewSummary').className='notice '+(blocked?'warn':result.duplicates.length?'warn':'ok');$('#excelPreviewSummary').textContent=blocked?`發現 ${result.blankNameRows.length} 筆姓名空白。請修正 Excel 後重新匯入；目前名單不會被更動。`:result.duplicates.length?`可匯入 ${result.validCount} 筆，但有 ${result.duplicates.length} 組重複姓名。確認後會保留重複資料並取代目前名單。`:`共 ${result.totalRows} 筆，檢查正常。確認後才會取代目前名單。`;$('#excelPreviewModal').classList.add('show');}
+function closeExcelPreview(){pendingExcelImport=null;$('#excelPreviewModal').classList.remove('show');}
+
+function setProjectStatus(text,type=''){
+  const box=$('#projectStatus');if(!box)return;box.className='notice'+(type?' '+type:'');box.textContent=text;
+}
+function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
+async function exportProjectZip(){
+  if(!globalThis.JSZip)throw new Error('ZIP 元件未載入');
+  const zip=new JSZip();
+  const payload={schema:'tent-card-project',version:1,appVersion:'3.9.6.2',exportedAt:new Date().toISOString(),state:clone(state),savedFormats:clone(savedFormats),savedStylePresets:clone(savedStylePresets)};
+  zip.file('project.json',JSON.stringify(payload,null,2));
+  zip.file('README.txt','桌上立牌產生器 V3.9.6.2 專案備份\n\n請回到桌上立牌產生器，使用「還原專案 ZIP」匯入。\nproject.json 已包含名單、文字位置、前景圖/底圖、底座 Logo、字型、字級、文字顏色、透明度、旋轉、底圖顯示方式、暗化遮罩與常用尺寸。還原時會驗證圖片格式與檔案大小。\n');
+  const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6}});
+  const now=new Date(),stamp=`${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}_${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}`;
+  downloadBlob(blob,`桌上立牌專案備份_${stamp}.zip`);
+  setProjectStatus(`專案 ZIP 已匯出：${state.people.length} 張桌牌。`,'ok');
+  return blob;
+}
+async function restoreProjectZip(file){
+  if(!file)throw new Error('未選擇 ZIP 檔案');
+  if(!globalThis.JSZip)throw new Error('ZIP 元件未載入');
+  assertInputFileSize(file,'專案 ZIP');
+  const zip=await JSZip.loadAsync(await file.arrayBuffer());
+  const entry=zip.file('project.json');if(!entry)throw new Error('ZIP 內找不到 project.json，可能不是本工具的專案備份');
+  const data=JSON.parse(await readZipTextLimited(entry,'project.json',MAX_PROJECT_JSON_BYTES));
+  if(data?.schema!=='tent-card-project'||!data.state||!Array.isArray(data.state.people))throw new Error('專案格式不正確');
+  createVersionSnapshot('還原專案 ZIP 前',true);pushHistory();state=data.state;savedFormats=Array.isArray(data.savedFormats)?data.savedFormats:[];savedStylePresets=Array.isArray(data.savedStylePresets)?data.savedStylePresets:[];ensureState();state.layoutLock=false;historyFuture=[];saveLocal();render();
+  setProjectStatus(`專案已還原：${state.people.length} 張桌牌。`,'ok');
+  return {people:state.people.length,version:data.appVersion||''};
+}
+let pdfPreviewBusy=false;
+function closePdfPreview(){if(pdfPreviewBusy)return;$('#pdfPreviewModal').classList.remove('show');$('#pdfPreviewPages').innerHTML='';$('#pdfPreviewThumbs').innerHTML='';pdfPreviewCanvases=[];}
+let pdfPreviewCanvases=[];
+function applyPdfPreviewZoom(value){const box=$('#pdfPreviewPages');if(!box)return;box.classList.remove('zoom-25','zoom-50','zoom-75','zoom-100','fit-page','fit-width');if(['25','50','75','100'].includes(String(value)))box.classList.add('zoom-'+value);else box.classList.add(value==='fit-page'?'fit-page':'fit-width');}
+function setPdfCurrentPage(index){const i=clamp(index,0,Math.max(0,pdfPreviewCanvases.length-1),0);$$('.pdf-thumb').forEach((b,n)=>b.classList.toggle('active',n===i));$('#pdfPreviewPageNow').textContent=`第 ${i+1} 頁`;}
+async function openPdfPreview(){
+  if(pdfPreviewBusy)return;pdfPreviewBusy=true;
+  const modal=$('#pdfPreviewModal'),pagesBox=$('#pdfPreviewPages'),thumbs=$('#pdfPreviewThumbs'),summary=$('#pdfPreviewSummary');
+  modal.classList.add('show');pagesBox.innerHTML='<div class="notice">正在產生完整預覽…</div>';thumbs.innerHTML='';pdfPreviewCanvases=[];
+  const scope=state.printScope,issues=runChecks(scope),people=scope==='selected'?[clone(active())]:state.people.map(clone),specs=pdfPageGroups(people);
+  summary.textContent=`${scope==='selected'?'目前桌牌':'全部桌牌'}｜共 ${people.length} 張｜預計 ${specs.length} 頁${issues.length?`｜檢查提醒 ${issues.length} 項`:'｜檢查正常'}`;
+  try{
+    pagesBox.innerHTML='';
+    for(let i=0;i<specs.length;i++){
+      const canvas=await renderPdfCanvas(specs[i]);pdfPreviewCanvases.push(canvas);
+      const wrap=document.createElement('div');wrap.className='pdf-preview-page';wrap.dataset.pageIndex=String(i);
+      const label=document.createElement('div');label.className='pdf-preview-page-label';const names=specs[i].people.map(p=>p.name||'未命名').join('、');label.textContent=`第 ${i+1} 頁 / 共 ${specs.length} 頁${names?'｜'+names:''}`;
+      wrap.appendChild(label);wrap.appendChild(canvas);pagesBox.appendChild(wrap);
+      const tb=document.createElement('button');tb.type='button';tb.className='pdf-thumb'+(i===0?' active':'');tb.dataset.pageIndex=String(i);const tc=document.createElement('canvas');tc.width=110;tc.height=Math.round(110*297/210);const tctx=tc.getContext('2d');tctx.drawImage(canvas,0,0,tc.width,tc.height);const tl=document.createElement('div');tl.className='pdf-thumb-label';tl.textContent=`${i+1}. ${names||'桌牌'}`;tb.appendChild(tc);tb.appendChild(tl);thumbs.appendChild(tb);
+      await new Promise(r=>requestAnimationFrame(r));
+    }
+    if(!specs.length){pagesBox.innerHTML='<div class="notice warn">沒有可預覽的桌牌。</div>';thumbs.innerHTML='';}
+    applyPdfPreviewZoom($('#pdfPreviewZoom').value||'fit-width');setPdfCurrentPage(0);
+  }catch(err){console.error(err);pagesBox.innerHTML=`<div class="notice warn">預覽產生失敗：${esc(err?.message||err)}</div>`;}
+  finally{pdfPreviewBusy=false;}
+}
+
+// UI bindings
+['#name','#title','#unit'].forEach(sel=>$(sel).addEventListener('input',()=>{pushHistory();const p=active();p.name=$('#name').value;p.title=$('#title').value;p.unit=$('#unit').value;render();}));
+$('#productGrid').addEventListener('click',e=>{const b=e.target.closest('[data-product]');if(b)mutate(()=>state.product=b.dataset.product);});
+$('#paperPerPage').addEventListener('change',()=>mutate(()=>state.paperPerPage=Number($('#paperPerPage').value)));
+$('#paperSizeMode').addEventListener('change',()=>mutate(()=>{state.paperSizeMode=$('#paperSizeMode').value==='custom'?'custom':'auto';if(state.paperSizeMode==='custom'){const s=paperFaceSize();state.paperCustom={w:s.w,h:s.h};}}));
+$('#paperWidth').addEventListener('change',()=>mutate(()=>{state.paperSizeMode='custom';state.paperCustom={w:clamp($('#paperWidth').value,60,paperAutoWidth(),paperAutoWidth()),h:clamp(state.paperCustom?.h,40,paperMaxHeight(),PAPER_FACE_H)};}));
+$('#paperHeight').addEventListener('change',()=>mutate(()=>{state.paperSizeMode='custom';state.paperCustom={w:clamp(state.paperCustom?.w,60,paperAutoWidth(),paperAutoWidth()),h:clamp($('#paperHeight').value,40,paperMaxHeight(),PAPER_FACE_H)};}));
+$('#glueHeight').addEventListener('change',()=>mutate(()=>state.glueHeight=Number($('#glueHeight').value)));
+$('#showGlueText').addEventListener('change',()=>mutate(()=>state.showGlueText=$('#showGlueText').checked));
+$('#baseMode').addEventListener('change',()=>mutate(()=>state.baseMode=$('#baseMode').value));
+$('#baseText').addEventListener('input',()=>mutate(()=>state.baseText=$('#baseText').value));
+$('#baseLogoUpload').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return;try{assertImageFile(f);}catch(err){alert(err.message||err);e.target.value='';return;}const fr=new FileReader();fr.onload=()=>mutate(()=>{state.baseLogoData=sanitizeImageDataUri(fr.result);state.baseMode=state.baseLogoData?'logo':'blank';});fr.onerror=()=>alert('底座 Logo 讀取失敗。');fr.readAsDataURL(f);e.target.value='';});
+$('#baseLogoRemove').addEventListener('click',()=>mutate(()=>{state.baseLogoData='';if(state.baseMode==='logo')state.baseMode='blank';}));
+$('#sizeGrid').addEventListener('click',e=>{const b=e.target.closest('[data-size]');if(b)mutate(()=>state.size=b.dataset.size);});
+$('#customSizeW').addEventListener('change',()=>mutate(()=>{state.size='custom';state.customSize={w:clamp($('#customSizeW').value,60,190,130),h:clamp(state.customSize?.h,40,120,70)};}));
+$('#customSizeH').addEventListener('change',()=>mutate(()=>{state.size='custom';state.customSize={w:clamp(state.customSize?.w,60,190,130),h:clamp($('#customSizeH').value,40,120,70)};}));
+$('#printScope').addEventListener('change',()=>mutate(()=>state.printScope=$('#printScope').value));
+$('#showGuides').addEventListener('change',()=>mutate(()=>state.showGuides=$('#showGuides').checked));
+$('#layoutLock').addEventListener('change',()=>mutate(()=>state.layoutLock=$('#layoutLock').checked));
+$('#imageScope').addEventListener('change',()=>{state.imageScope=$('#imageScope').value==='all'?'all':'current';saveLocal();});
+$('#imageMode').addEventListener('change',()=>mutate(()=>applyImageMode($('#imageMode').value)));
+$('#imageFit').addEventListener('change',()=>mutate(()=>applyImageFit($('#imageFit').value)));
+$('#imageSize').addEventListener('change',()=>mutate(()=>applyImageSize($('#imageSize').value)));
+$('#imageOpacity').addEventListener('change',()=>mutate(()=>applyImageOpacity($('#imageOpacity').value)));
+$('#imageRotation').addEventListener('change',()=>mutate(()=>applyImageRotation($('#imageRotation').value)));
+$('#imageBrightness').addEventListener('change',()=>mutate(()=>applyImageBrightness($('#imageBrightness').value)));
+$('#imageBlur').addEventListener('change',()=>mutate(()=>applyImageBlur($('#imageBlur').value)));
+$('#imageOverlay').addEventListener('change',()=>mutate(()=>applyImageOverlay($('#imageOverlay').value)));
+$('#nameColor').addEventListener('change',()=>mutate(()=>{active().colors.name=normalizeColor($('#nameColor').value,DEFAULT_TEXT_COLOR.name);}));
+$('#titleColor').addEventListener('change',()=>mutate(()=>{active().colors.title=normalizeColor($('#titleColor').value,DEFAULT_TEXT_COLOR.title);}));
+$('#unitColor').addEventListener('change',()=>mutate(()=>{active().colors.unit=normalizeColor($('#unitColor').value,DEFAULT_TEXT_COLOR.unit);}));
+$('#copyImageAllBtn').addEventListener('click',()=>{const p=active();if(!imageSrc(p)){alert('目前桌牌沒有圖片。');return;}mutate(()=>{state.people.forEach(x=>{x.imageData=p.imageData;x.imageMode=p.imageMode;x.imageFit=p.imageFit;x.sizes.image=p.sizes.image;x.pos.image=clone(p.pos.image);x.imageOpacity=p.imageOpacity;x.imageRotation=p.imageRotation;x.imageBrightness=p.imageBrightness;x.imageBlur=p.imageBlur;x.imageOverlay=p.imageOverlay;});});});
+$('#removeImageBtn').addEventListener('click',()=>mutate(()=>applyImageChoice('')));
+$('#imageUpload').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return;try{assertImageFile(f);}catch(err){alert(err.message||err);e.target.value='';return;}const fr=new FileReader();fr.onload=()=>mutate(()=>{applyImageChoice(fr.result);applyImageMode($('#imageMode').value);});fr.onerror=()=>alert('圖片讀取失敗，請改用 PNG / JPG / WebP / GIF。');fr.readAsDataURL(f);e.target.value='';});
+$('#addBtn').addEventListener('click',()=>mutate(()=>{const n=makePerson('新桌牌','','');applyFormat(n,formatOf(active()));state.people.push(n);state.activeId=n.id;}));
+$('#undoBtn').addEventListener('click',undo);$('#redoBtn').addEventListener('click',redo);
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo();}if(((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y')||((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='z')){e.preventDefault();redo();}});
+$('#batch').addEventListener('input',renderBatchStatus);
+$('#replaceBtn').addEventListener('click',()=>{const r=parseBatch($('#batch').value);if(!r.items.length){alert('沒有可匯入的資料');return;}createVersionSnapshot('批次名單取代前',true);mutate(()=>{state.people=r.items;state.activeId=r.items[0].id;$('#batch').value='';});});
+$('#appendBtn').addEventListener('click',()=>{const r=parseBatch($('#batch').value);if(!r.items.length){alert('沒有可匯入的資料');return;}mutate(()=>{state.people.push(...r.items);state.activeId=r.items[0].id;$('#batch').value='';});});
+$('#excelBtn').addEventListener('click',()=>$('#excelFile').click());
+$('#excelFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{const result=await importXlsx(f);openExcelPreview(result);}catch(err){alert('Excel 匯入失敗：'+err.message);}e.target.value='';});
+$('#excelPreviewClose').addEventListener('click',closeExcelPreview);$('#excelPreviewCancel').addEventListener('click',closeExcelPreview);$('#excelPreviewModal').addEventListener('click',e=>{if(e.target.id==='excelPreviewModal')closeExcelPreview();});$('#excelPreviewConfirm').addEventListener('click',()=>{const r=pendingExcelImport;if(!r||r.blankNameRows.length)return;createVersionSnapshot('Excel 匯入前',true);pushHistory();state.people=r.people;state.activeId=r.people[0].id;historyFuture=[];closeExcelPreview();render();setProjectStatus(`Excel 已匯入 ${r.people.length} 筆${r.duplicates.length?`；重複姓名 ${r.duplicates.length} 組`:''}。`,'ok');});
+$('#searchInput').addEventListener('input',()=>{state.search=$('#searchInput').value;renderPeople();saveLocal();});
+$('#performanceMode').addEventListener('change',()=>mutate(()=>state.performanceMode=$('#performanceMode').value));
+$('#peopleList').addEventListener('click',e=>{const open=e.target.closest('[data-open]'),copy=e.target.closest('[data-copy]'),del=e.target.closest('[data-delete]');if(open){state.activeId=open.dataset.open;render();return;}if(copy){mutate(()=>{const p=state.people.find(x=>x.id===copy.dataset.copy);const n=normalizePerson({...p,id:uid(),name:p.name?`${p.name} 複本`:'複本'});state.people.splice(state.people.findIndex(x=>x.id===p.id)+1,0,n);state.activeId=n.id;});return;}if(del){if(state.people.length===1){alert('至少保留 1 張桌牌');return;}mutate(()=>{const idx=state.people.findIndex(x=>x.id===del.dataset.delete);state.people.splice(idx,1);if(!state.people.some(x=>x.id===state.activeId))state.activeId=state.people[Math.max(0,idx-1)].id;});}});
+$('#resetLayoutBtn').addEventListener('click',()=>mutate(()=>{const p=active();p.template='plain';p.fonts={name:DEFAULT_FONT,title:DEFAULT_FONT,unit:DEFAULT_FONT};p.weights=clone(DEFAULT_WEIGHT);p.colors=clone(DEFAULT_TEXT_COLOR);p.sizes=clone(DEFAULT_SIZE);p.pos=clone(DEFAULT_POS);p.imageData='';p.imageMode='foreground';p.imageFit='cover';p.imageOpacity=DEFAULT_IMAGE_OPACITY;p.imageRotation=DEFAULT_IMAGE_ROTATION;p.imageBrightness=100;p.imageBlur=0;p.imageOverlay=DEFAULT_IMAGE_OVERLAY;}));
+$('#applyAllBtn').addEventListener('click',()=>{createVersionSnapshot('套用全部版面前',true);mutate(()=>{const f=formatOf(active());state.people.forEach(p=>applyFormat(p,f));});});
+$('#applyAppearanceAllBtn').addEventListener('click',()=>{createVersionSnapshot('套用文字顏色前',true);mutate(()=>{const now=active();state.people.forEach(p=>{p.colors=clone(now.colors);});});});
+$('#saveFormatBtn').addEventListener('click',()=>{const n=$('#formatName').value.trim();if(!n){alert('請先輸入版面名稱');return;}mutate(()=>{savedFormats.push({id:uid(),name:n,format:formatOf(active())});$('#formatName').value='';});});
+$('#saveStylePresetBtn').addEventListener('click',()=>{const n=$('#stylePresetName').value.trim();if(!n){alert('請先輸入樣式範本名稱');return;}mutate(()=>{const preset=stylePresetOfCurrent();preset.name=n;savedStylePresets.push(preset);$('#stylePresetName').value='';});});
+$('#savedFormats').addEventListener('click',e=>{const a=e.target.closest('[data-apply-format]'),d=e.target.closest('[data-delete-format]');if(a){mutate(()=>{const f=savedFormats.find(x=>x.id===a.dataset.applyFormat);if(f)applyFormat(active(),f.format);});}else if(d){mutate(()=>{savedFormats=savedFormats.filter(x=>x.id!==d.dataset.deleteFormat);});}});
+$('#savedStylePresets').addEventListener('click',e=>{const a=e.target.closest('[data-apply-style-preset]'),d=e.target.closest('[data-delete-style-preset]');if(a){mutate(()=>{const f=savedStylePresets.find(x=>x.id===a.dataset.applyStylePreset);if(f)applyStylePreset(f);});}else if(d){mutate(()=>{savedStylePresets=savedStylePresets.filter(x=>x.id!==d.dataset.deleteStylePreset);});}});
+$('#zoomIn').addEventListener('click',()=>mutate(()=>state.zoom=clamp(state.zoom+.05,.28,1,.58)));$('#zoomOut').addEventListener('click',()=>mutate(()=>state.zoom=clamp(state.zoom-.05,.28,1,.58)));
+$('#previewRoot').addEventListener('click',e=>{if(e.target.closest('.move-item.editable,.card-image.editable'))return;const shell=e.target.closest('.card-shell[data-person-id]');if(shell&&shell.dataset.personId!==state.activeId){state.activeId=shell.dataset.personId;render();}});
+$('#previewRoot').addEventListener('dblclick',e=>{const txt=e.target.closest('.move-item.editable');if(txt){e.preventDefault();openTextModal(txt.dataset.personId,txt.dataset.key);return;}const img=e.target.closest('.card-image.editable');if(img){e.preventDefault();openImageModal(img.dataset.personId);}});
+$('#previewRoot').addEventListener('pointerdown',e=>{let el=e.target.closest('.move-item.editable,.card-image.editable');if(!el){const shell=e.target.closest('.card-shell[data-person-id]');if(shell){const p=state.people.find(x=>x.id===shell.dataset.personId);if(p?.imageMode==='background'&&imageSrc(p))el=shell.querySelector('.card-image.bg-mode.editable');}}if(el)startDrag(el,e);});
+window.addEventListener('pointermove',moveDrag);window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',endDrag);
+$('#textModalClose').addEventListener('click',closeTextModal);$('#textModal').addEventListener('click',e=>{if(e.target.id==='textModal')closeTextModal();});
+$('#modalSave').addEventListener('click',()=>{if(!modalTarget)return;mutate(()=>{const p=state.people.find(x=>x.id===modalTarget.personId);if(!p)return;p[modalTarget.key]=$('#modalText').value;p.fonts[modalTarget.key]=normalizeFont($('#modalFont').value);p.sizes[modalTarget.key]=clamp($('#modalSize').value,8,180,DEFAULT_SIZE[modalTarget.key]);p.weights[modalTarget.key]=clamp($('#modalWeight').value,400,900,DEFAULT_WEIGHT[modalTarget.key]);p.colors[modalTarget.key]=normalizeColor($('#modalColor').value,DEFAULT_TEXT_COLOR[modalTarget.key]);});closeTextModal();});
+$('#modalReset').addEventListener('click',()=>{if(!modalTarget)return;mutate(()=>{const p=state.people.find(x=>x.id===modalTarget.personId);if(!p)return;p.fonts[modalTarget.key]=DEFAULT_FONT;p.sizes[modalTarget.key]=DEFAULT_SIZE[modalTarget.key];p.weights[modalTarget.key]=DEFAULT_WEIGHT[modalTarget.key];p.colors[modalTarget.key]=DEFAULT_TEXT_COLOR[modalTarget.key];});closeTextModal();});
+$('#imageModalClose').addEventListener('click',closeImageModal);$('#imageModal').addEventListener('click',e=>{if(e.target.id==='imageModal')closeImageModal();});
+$('#imageModalSave').addEventListener('click',()=>{if(!imageModalTarget)return;const target=state.people.find(x=>x.id===imageModalTarget.personId);if(!target)return;const size=clamp($('#imageModalSize').value,6,60,target.sizes.image),opacity=clamp(Number($('#imageModalOpacity').value)/100,0,1,target.imageOpacity),rotation=clamp($('#imageModalRotation').value,-180,180,target.imageRotation),mode=$('#imageModalMode').value==='background'?'background':'foreground',fit=$('#imageModalFit').value==='contain'?'contain':'cover';const scope=$('#imageModalScope').value;mutate(()=>{const targets=scope==='all'?state.people.filter(p=>imageSrc(p)):[target];targets.forEach(p=>{p.sizes.image=size;p.imageOpacity=opacity;p.imageRotation=rotation;p.imageMode=mode;p.imageFit=fit;});});closeImageModal();});
+$('#imageModalRemove').addEventListener('click',()=>{if(!imageModalTarget)return;const id=imageModalTarget.personId;mutate(()=>{const p=state.people.find(x=>x.id===id);if(p){p.imageData='';p.imageMode='foreground';}});closeImageModal();});
+
+
+// Direct PDF export (no print dialog, no external PDF library)
+const PDF_PPM=6;
+const CSS_PX_PER_MM=96/25.4;
+const _imageCache=new Map();
+function loadCanvasImage(src){
+  if(!src)return Promise.resolve(null);
+  if(_imageCache.has(src))return _imageCache.get(src);
+  const task=new Promise(resolve=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>resolve(null);img.src=src;});
+  _imageCache.set(src,task);return task;
+}
+function mm(v){return v*PDF_PPM;}
+function drawDashedRect(ctx,x,y,w,h){ctx.save();ctx.setLineDash([mm(2),mm(1.4)]);ctx.lineWidth=Math.max(1,mm(.2));ctx.strokeStyle='#b8c9df';ctx.strokeRect(mm(x),mm(y),mm(w),mm(h));ctx.restore();}
+function drawDecorCanvas(ctx,p,x,y,w,h){}
+async function drawBaseCanvas(ctx,p,x,y,w,h){ctx.fillStyle='#fff';ctx.fillRect(mm(x),mm(y),mm(w),mm(h));if(state.baseMode==='blank')return;if(state.baseMode==='logo'){const src=sanitizeImageDataUri(state.baseLogoData);if(src){const img=await loadCanvasImage(src);if(img){const boxW=mm(w*.44),boxH=mm(h*.58),cx=mm(x+w/2),cy=mm(y+h/2);const scale=Math.min(boxW/img.naturalWidth,boxH/img.naturalHeight);const dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;ctx.drawImage(img,cx-dw/2,cy-dh/2,dw,dh);return;}}ctx.fillStyle='#7f8086';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`700 ${mm(3.3)}px ${DEFAULT_FONT}`;ctx.fillText('Logo',mm(x+w/2),mm(y+h/2));return;}ctx.fillStyle='#7f8086';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`700 ${mm(3.3)}px ${DEFAULT_FONT}`;ctx.fillText(state.baseText||'活動名稱',mm(x+w/2),mm(y+h/2));}
+async function drawCardCanvas(ctx,p,x,y,w,h,flip=false){
+  ctx.save();
+  if(flip){ctx.translate(mm(x+w/2),mm(y+h/2));ctx.rotate(Math.PI);ctx.translate(-mm(x+w/2),-mm(y+h/2));}
+  ctx.fillStyle='#fff';ctx.fillRect(mm(x),mm(y),mm(w),mm(h));
+  const bgSrc=imageSrc(p);
+  if(bgSrc&&p.imageMode==='background'){const img=await loadCanvasImage(bgSrc);if(img){ctx.save();ctx.beginPath();ctx.rect(mm(x),mm(y),mm(w),mm(h));ctx.clip();ctx.globalAlpha=clamp(p.imageOpacity,0,1,1);ctx.filter=`brightness(${clamp(p.imageBrightness,20,200,100)}%) blur(${clamp(p.imageBlur,0,12,0)*PDF_PPM/CSS_PX_PER_MM}px)`;const boxW=mm(w),boxH=mm(h),cover=p.imageFit!=='contain',scale=(cover?Math.max(boxW/img.naturalWidth,boxH/img.naturalHeight):Math.min(boxW/img.naturalWidth,boxH/img.naturalHeight))*1.01,dw=img.naturalWidth*scale,dh=img.naturalHeight*scale,px=clamp(p.pos.image.x,0,100,50)/100,py=clamp(p.pos.image.y,0,100,50)/100,dx=-boxW/2+(boxW-dw)*px,dy=-boxH/2+(boxH-dh)*py;ctx.translate(mm(x+w/2),mm(y+h/2));ctx.rotate(clamp(p.imageRotation,-180,180,0)*Math.PI/180);ctx.drawImage(img,dx,dy,dw,dh);ctx.restore();if(clamp(p.imageOverlay,0,80,0)>0){ctx.save();ctx.fillStyle=`rgba(0,0,0,${clamp(p.imageOverlay,0,80,0)/100})`;ctx.fillRect(mm(x),mm(y),mm(w),mm(h));ctx.restore();}}}
+  drawDecorCanvas(ctx,p,x,y,w,h);
+  if(state.showGuides)drawDashedRect(ctx,x+7,y+7,w-14,h-14);
+  for(const key of ['name','title','unit']){
+    const raw=(p[key]||'').trim()||(key==='name'?'未命名':'');if(!raw)continue;
+    const pos=p.pos[key],weight=p.weights?.[key]||DEFAULT_WEIGHT[key];
+    let cssPx=displayFontPx(p,key,w,h),fontPx=cssPx*(PDF_PPM/CSS_PX_PER_MM);
+    const family=String(p.fonts[key]||DEFAULT_FONT);
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=textColorOf(p,key);
+    const maxW=mm(w*.76);
+    const lines=raw.split(/\n/);
+    for(const line of lines){
+      let test=fontPx;while(test>8*(PDF_PPM/CSS_PX_PER_MM)){ctx.font=`${weight} ${test}px ${family}`;if(ctx.measureText(line).width<=maxW)break;test-=1;}fontPx=Math.min(fontPx,test);
+    }
+    ctx.font=`${weight} ${fontPx}px ${family}`;
+    const lineH=fontPx*1.12,totalH=lineH*lines.length,centerY=mm(y+h*pos.y/100);
+    lines.forEach((line,i)=>ctx.fillText(line,mm(x+w*pos.x/100),centerY-totalH/2+lineH*(i+.5),maxW));
+  }
+  const src=imageSrc(p);
+  if(src&&p.imageMode!=='background'){
+    const img=await loadCanvasImage(src);
+    if(img){const sizeMm=p.sizes.image*(h/PAPER_FACE_H),box=mm(sizeMm),cx=mm(x+w*p.pos.image.x/100),cy=mm(y+h*p.pos.image.y/100);const scale=Math.min(box/img.naturalWidth,box/img.naturalHeight);const dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;ctx.save();ctx.globalAlpha=clamp(p.imageOpacity,0,1,1);ctx.translate(cx,cy);ctx.rotate(clamp(p.imageRotation,-180,180,0)*Math.PI/180);ctx.drawImage(img,-dw/2,-dh/2,dw,dh);ctx.restore();}
+  }
+  ctx.restore();
+}
+function pdfPageGroups(people){
+  if(state.product==='paper'){const per=state.paperPerPage,pages=[];for(let i=0;i<people.length;i+=per)pages.push({kind:'paper',people:people.slice(i,i+per)});return pages;}
+  const info=acrylicLayout(),pages=[];for(let i=0;i<people.length;i+=info.perPage)pages.push({kind:'acrylic',people:people.slice(i,i+info.perPage),info});return pages;
+}
+async function renderPdfCanvas(spec){
+  const canvas=document.createElement('canvas');canvas.width=Math.round(mm(210));canvas.height=Math.round(mm(297));const ctx=canvas.getContext('2d',{alpha:false});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+  
+if(spec.kind==='paper'){
+    const per=state.paperPerPage,gap=per===1?0:6,{w:width,h:faceH}=paperFaceSize(),pageWidth=per===1?width:width*2+gap,margin=(210-pageWidth)/2;
+    const glue=Number(state.glueHeight)||10,totalH=faceH*3+glue*2,top=(297-totalH)/2;
+    for(let idx=0;idx<spec.people.length;idx++){
+      const p=spec.people[idx],left=margin+idx*(width+gap);
+      ctx.fillStyle='#fff';ctx.fillRect(mm(left),mm(top),mm(width),mm(glue));
+      if(state.showGlueText){ctx.fillStyle='#b47b6d';ctx.textAlign='right';ctx.textBaseline='middle';ctx.font=`700 ${mm(2.6)}px ${DEFAULT_FONT}`;ctx.fillText('上方雙面膠區',mm(left+width-3),mm(top+glue/2));}
+      await drawCardCanvas(ctx,p,left,top+glue,width,faceH,true);
+      await drawCardCanvas(ctx,p,left,top+glue+faceH,width,faceH,false);
+      await drawBaseCanvas(ctx,p,left,top+glue+faceH*2,width,faceH);
+      ctx.fillStyle='#fff';ctx.fillRect(mm(left),mm(top+glue+faceH*3),mm(width),mm(glue));
+      if(state.showGlueText){ctx.fillStyle='#b47b6d';ctx.textAlign='right';ctx.textBaseline='middle';ctx.font=`700 ${mm(2.6)}px ${DEFAULT_FONT}`;ctx.fillText('下方雙面膠區',mm(left+width-3),mm(top+glue+faceH*3+glue/2));}
+      if(state.showGuides){ctx.save();ctx.strokeStyle='#9aa9ba';ctx.lineWidth=mm(.32);ctx.setLineDash([mm(2),mm(1.3)]);[top+glue,top+glue+faceH,top+glue+faceH*2,top+glue+faceH*3].forEach(y=>{ctx.beginPath();ctx.moveTo(mm(left),mm(y));ctx.lineTo(mm(left+width),mm(y));ctx.stroke();});ctx.restore();}
+    }
+  }else{
+
+    const {info}=spec;for(let i=0;i<info.regions.length;i++){const p=spec.people[i];if(!p)continue;const r=info.regions[i];if(state.showGuides)drawDashedRect(ctx,r.x,r.y,r.w,r.h);await drawCardCanvas(ctx,p,r.x,r.y,r.w,r.h,false);}
+  }
+  return canvas;
+}
+function dataUrlToBytes(url){const b64=url.split(',')[1]||'';const bin=atob(b64),out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out;}
+function asciiBytes(s){return new TextEncoder().encode(s);}
+function concatBytes(parts){let n=0;for(const p of parts)n+=p.length;const out=new Uint8Array(n);let o=0;for(const p of parts){out.set(p,o);o+=p.length;}return out;}
+function buildImagePdf(pages){
+  const objCount=2+pages.length*3,parts=[],offsets=new Array(objCount+1).fill(0);let length=0;
+  const add=bytes=>{parts.push(bytes);length+=bytes.length;}; const addText=s=>add(asciiBytes(s));
+  addText('%PDF-1.4\n%1234\n');
+  const obj=(num,body)=>{offsets[num]=length;addText(`${num} 0 obj\n${body}\nendobj\n`);};
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  const kids=pages.map((_,i)=>`${3+i*3} 0 R`).join(' ');obj(2,`<< /Type /Pages /Count ${pages.length} /Kids [${kids}] >>`);
+  pages.forEach((page,i)=>{
+    const pageObj=3+i*3,contentObj=pageObj+1,imageObj=pageObj+2;
+    obj(pageObj,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ${imageObj} 0 R >> >> /Contents ${contentObj} 0 R >>`);
+    const stream='q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n';obj(contentObj,`<< /Length ${stream.length} >>\nstream\n${stream}endstream`);
+    offsets[imageObj]=length;addText(`${imageObj} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${page.width} /Height ${page.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${page.jpg.length} >>\nstream\n`);add(page.jpg);addText('\nendstream\nendobj\n');
+  });
+  const xref=length;addText(`xref\n0 ${objCount+1}\n0000000000 65535 f \n`);for(let i=1;i<=objCount;i++)addText(String(offsets[i]).padStart(10,'0')+' 00000 n \n');addText(`trailer\n<< /Size ${objCount+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);return concatBytes(parts);
+}
+function openPdfProgress(total){pdfGeneration={running:true,cancel:false};$('#pdfProgressModal').classList.add('show');$('#pdfProgressClose').disabled=true;$('#pdfCancelBtn').disabled=false;$('#pdfCancelBtn').textContent='取消產生';updatePdfProgress(0,total,'準備產生 PDF…');}
+function updatePdfProgress(done,total,status=''){const pct=total?Math.round(done/total*100):0;$('#pdfProgressPercent').textContent=pct+'%';$('#pdfProgressBar').style.width=pct+'%';$('#pdfProgressPage').textContent=`${done} / ${total}`;if(status)$('#pdfProgressStatus').textContent=status;}
+function finishPdfProgress(status,cancelled=false){pdfGeneration.running=false;$('#pdfCancelBtn').disabled=true;$('#pdfProgressClose').disabled=false;$('#pdfProgressStatus').textContent=status;$('#pdfProgressPercent').textContent=cancelled?'已取消':'100%';if(!cancelled)$('#pdfProgressBar').style.width='100%';}
+async function generatePdf(){
+  if(pdfGeneration.running)return;const scope=state.printScope,issues=runChecks(scope);if(issues.length&&!confirm(`PDF 產生前檢查：\n\n${issues.join('\n')}\n\n仍要繼續嗎？`))return;
+  const btn=$('#pdfBtn'),old=btn.textContent;btn.disabled=true;document.body.classList.add('pdf-busy');const people=scope==='selected'?[clone(active())]:state.people.map(clone),specs=pdfPageGroups(people),pages=[];openPdfProgress(specs.length);
+  try{
+    for(let i=0;i<specs.length;i++){if(pdfGeneration.cancel){finishPdfProgress('已取消 PDF 產生。',true);return;}btn.textContent=`PDF 產生中 ${i+1}/${specs.length}`;updatePdfProgress(i,specs.length,`正在處理第 ${i+1} 頁…`);await new Promise(r=>requestAnimationFrame(()=>r()));const canvas=await renderPdfCanvas(specs[i]);if(pdfGeneration.cancel){finishPdfProgress('已取消 PDF 產生。',true);return;}const jpg=dataUrlToBytes(canvas.toDataURL('image/jpeg',.93));pages.push({width:canvas.width,height:canvas.height,jpg});updatePdfProgress(i+1,specs.length,`已完成第 ${i+1} 頁`);}
+    if(pdfGeneration.cancel){finishPdfProgress('已取消 PDF 產生。',true);return;}updatePdfProgress(specs.length,specs.length,'正在組合 PDF 檔案…');await new Promise(r=>setTimeout(r,10));const pdf=buildImagePdf(pages),blob=new Blob([pdf],{type:'application/pdf'}),url=URL.createObjectURL(blob),a=document.createElement('a');const now=new Date(),stamp=`${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;a.href=url;a.download=`桌上立牌_${stamp}.pdf`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);finishPdfProgress(`PDF 已完成，共 ${specs.length} 頁。`);
+  }catch(err){console.error(err);finishPdfProgress('PDF 產生失敗：'+(err?.message||err),true);}
+  finally{btn.disabled=false;btn.textContent=old;document.body.classList.remove('pdf-busy');}
+}
+
+
+const RECOVERY_KEY=STORAGE_KEYS.recovery;
+let recoveryTimer=null;
+function formatRecoveryTime(iso){try{return new Date(iso).toLocaleString('zh-TW',{hour12:false});}catch(_){return iso||'';}}
+function readRecoveryPoint(){try{const raw=localStorage.getItem(RECOVERY_KEY)||localStorage.getItem('tentV395RecoveryPoint')||localStorage.getItem('tentV394RecoveryPoint')||localStorage.getItem('tentV392RecoveryPoint');if(!raw)return null;const o=JSON.parse(raw);return o&&o.snapshot?o:null;}catch(_){return null;}}
+function updateRecoveryStatus(){const box=$('#recoveryStatus'),rp=readRecoveryPoint();if(!box)return;if(!rp){box.className='notice recovery-status';box.textContent='尚無自動復原點。系統會定期保存目前專案狀態。';$('#restoreRecoveryBtn').disabled=true;return;}box.className='notice recovery-status ok';box.textContent=`最近復原點：${formatRecoveryTime(rp.savedAt)}｜${rp.people||0} 張桌牌`;$('#restoreRecoveryBtn').disabled=false;}
+function saveRecoveryPoint(manual=false){try{const data={savedAt:new Date().toISOString(),people:state.people.length,snapshot:snapshot()};localStorage.setItem(RECOVERY_KEY,JSON.stringify(data));updateRecoveryStatus();if(manual)setProjectStatus('已建立手動復原點。','ok');return true;}catch(err){console.warn('recovery save failed',err);if(manual)setProjectStatus('復原點建立失敗，可能是瀏覽器儲存空間不足。','warn');return false;}}
+function restoreRecoveryPoint(){const rp=readRecoveryPoint();if(!rp){updateRecoveryStatus();return;}if(!confirm(`要還原 ${formatRecoveryTime(rp.savedAt)} 的復原點嗎？`))return;try{pushHistory();const o=JSON.parse(rp.snapshot);state=o.state;savedFormats=o.savedFormats||[];savedStylePresets=o.savedStylePresets||[];ensureState();historyFuture=[];saveLocal();render();setProjectStatus('已從自動復原點還原。','ok');}catch(err){setProjectStatus('復原失敗：'+(err?.message||err),'warn');}}
+function clearRecoveryPoint(){try{localStorage.removeItem(RECOVERY_KEY);}catch(_){}updateRecoveryStatus();setProjectStatus('已清除自動復原點。');}
+function clearAllRecords(){
+ if(!confirm('確定要清除所有記錄嗎？\n\n將清除：目前桌牌名單、常用版面、專案自動儲存、舊版本本機資料與復原點。\n此動作無法復原，建議先匯出專案 ZIP 備份。'))return;
+ try{
+   const remove=[];
+   for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k.startsWith('tentCard')||/^tentV\d+/.test(k)))remove.push(k);}
+   remove.forEach(k=>localStorage.removeItem(k));
+ }catch(err){console.warn('clear all storage failed',err);}
+ savedFormats=[];savedStylePresets=[];historyPast=[];historyFuture=[];versionSnapshots=[];try{Object.values(STORAGE_KEYS).forEach(k=>localStorage.removeItem(k));localStorage.removeItem('tentV395StylePresets');}catch(_){}
+ state={product:'paper',paperPerPage:1,paperSizeMode:'auto',paperCustom:{w:190,h:89},size:'130x70',customSize:{w:130,h:70},printScope:'all',showGuides:true,layoutLock:false,imageScope:'current',glueHeight:10,showGlueText:true,baseMode:'text',baseText:'活動名稱',baseLogoData:'',category:'meeting',performanceMode:'auto',zoom:.58,search:'',people:[],activeId:null};
+ const blank=makePerson('','','');state.people=[blank];state.activeId=blank.id;
+ const batch=document.querySelector('#batch');if(batch)batch.value='';
+ ensureState();saveLocal();render();updateRecoveryStatus();setProjectStatus('已清除所有記錄，並建立空白新專案。','ok');
+}
+function initRecovery(){updateRecoveryStatus();recoveryTimer=setInterval(()=>saveRecoveryPoint(false),15000);window.addEventListener('beforeunload',()=>saveRecoveryPoint(false));}
+$('#saveRecoveryBtn').addEventListener('click',()=>saveRecoveryPoint(true));
+$('#restoreRecoveryBtn').addEventListener('click',restoreRecoveryPoint);
+$('#clearRecoveryBtn').addEventListener('click',clearRecoveryPoint);
+$('#clearAllRecordsBtn').addEventListener('click',clearAllRecords);
+$('#saveVersionBtn').addEventListener('click',()=>{createVersionSnapshot('手動儲存版本',true);setProjectStatus('已儲存目前版本。','ok');});
+$('#clearVersionsBtn').addEventListener('click',clearVersionSnapshots);
+$('#versionList').addEventListener('click',e=>{const b=e.target.closest('[data-restore-version]');if(b)restoreVersionById(b.dataset.restoreVersion);});
+
+$('#backupProjectBtn').addEventListener('click',async()=>{const btn=$('#backupProjectBtn'),old=btn.textContent;btn.disabled=true;btn.textContent='備份中…';try{await exportProjectZip();}catch(err){console.error(err);setProjectStatus('專案備份失敗：'+(err?.message||err),'warn');}finally{btn.disabled=false;btn.textContent=old;}});
+$('#restoreProjectBtn').addEventListener('click',()=>$('#restoreProjectFile').click());
+$('#restoreProjectFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;setProjectStatus('正在還原專案…');try{await restoreProjectZip(f);}catch(err){console.error(err);setProjectStatus('專案還原失敗：'+(err?.message||err),'warn');}e.target.value='';});
+$('#pdfPreviewBtn').addEventListener('click',openPdfPreview);
+$('#pdfPreviewZoom').addEventListener('change',()=>applyPdfPreviewZoom($('#pdfPreviewZoom').value));
+$('#pdfThumbToggle').addEventListener('click',()=>{$('#pdfPreviewThumbs').classList.toggle('hidden');$('#pdfPreviewBody').classList.toggle('no-thumbs');});
+$('#pdfPreviewThumbs').addEventListener('click',e=>{const b=e.target.closest('.pdf-thumb');if(!b)return;const i=Number(b.dataset.pageIndex)||0;const page=$(`#pdfPreviewPages .pdf-preview-page[data-page-index="${i}"]`);if(page){const box=$('#pdfPreviewPages');box.scrollTop=Math.max(0,page.offsetTop-16);}setPdfCurrentPage(i);setTimeout(()=>setPdfCurrentPage(i),80);});
+$('#pdfPreviewPages').addEventListener('scroll',()=>{const pages=$$('#pdfPreviewPages .pdf-preview-page');const box=$('#pdfPreviewPages').getBoundingClientRect();let best=0,dist=Infinity;pages.forEach((p,i)=>{const d=Math.abs(p.getBoundingClientRect().top-box.top);if(d<dist){dist=d;best=i;}});if(pages.length)setPdfCurrentPage(best);});
+$('#pdfPreviewClose').addEventListener('click',closePdfPreview);
+$('#pdfPreviewCloseBottom').addEventListener('click',closePdfPreview);
+$('#pdfPreviewModal').addEventListener('click',e=>{if(e.target.id==='pdfPreviewModal')closePdfPreview();});
+$('#pdfPreviewGenerate').addEventListener('click',async()=>{if(pdfPreviewBusy)return;closePdfPreview();await generatePdf();});
+
+$('#pdfCancelBtn').addEventListener('click',()=>{if(!pdfGeneration.running)return;pdfGeneration.cancel=true;$('#pdfCancelBtn').disabled=true;$('#pdfCancelBtn').textContent='正在取消…';$('#pdfProgressStatus').textContent='正在安全停止，已完成頁面不會下載。';});
+$('#pdfProgressClose').addEventListener('click',()=>{if(!pdfGeneration.running)$('#pdfProgressModal').classList.remove('show');});
+$('#pdfProgressModal').addEventListener('click',e=>{if(e.target.id==='pdfProgressModal'&&!pdfGeneration.running)$('#pdfProgressModal').classList.remove('show');});
+$('#pngBtn').addEventListener('click',async()=>{try{await exportCurrentPng();}catch(err){console.error(err);alert('PNG 匯出失敗：'+(err?.message||err));}});
+$('#cutPreviewBtn').addEventListener('click',async()=>{try{await renderCutPreview();}catch(err){console.error(err);alert('裁切預覽失敗：'+(err?.message||err));}});
+$('#cutPreviewClose').addEventListener('click',closeCutPreview);
+$('#cutPreviewCloseBottom').addEventListener('click',closeCutPreview);
+$('#cutPreviewModal').addEventListener('click',e=>{if(e.target.id==='cutPreviewModal')closeCutPreview();});
+$('#cutPreviewExportPng').addEventListener('click',async()=>{try{await exportCurrentPng();}catch(err){console.error(err);}});
+$('#pdfBtn').addEventListener('click',generatePdf);
+
+// test hooks (read only / deterministic actions used by automated self-check)
+window.__tentTest={sanitizeImageDataUri,assertInputFileSize,assertImageFile,readZipTextLimited,getSavedFormats:()=>clone(savedFormats),getState:()=>clone(state),getStylePresets:()=>clone(savedStylePresets),getDomSafetyIssues:()=>clone(collectDomSafetyIssues()),runChecks,setActiveFieldPosition:(key,x,y)=>{const p=active();if(p.pos[key]){p.pos[key]={x:Number(x),y:Number(y)};render();}},setActiveText:(key,value)=>{const p=active();if(['name','title','unit'].includes(key)){p[key]=String(value);render();}},setPaperPerPage:n=>{state.paperPerPage=n;render();},setGlueHeight:n=>{state.glueHeight=n;render();},setImageMode:m=>{applyImageMode(m);render();},setPerformanceMode:m=>{state.performanceMode=m;render();},setPaperCustom:(w,h)=>{state.paperSizeMode='custom';state.paperCustom={w,h};render();},setAcrylicCustom:(w,h)=>{state.size='custom';state.customSize={w,h};render();},saveRecoveryPoint,restoreRecoveryPoint,readRecoveryPoint,createVersionSnapshot,restoreVersionById,getVersionSnapshots:()=>clone(versionSnapshots),clearAllRecords,applyPdfPreviewZoom,importXlsx,openExcelPreview,openTextModal,openImageModal,generatePdf,cancelPdf:()=>{pdfGeneration.cancel=true;},openPdfPreview,exportProjectZip,restoreProjectZip,buildImagePdf,renderPdfCanvas};
+loadLocal();ensureState();loadVersionSnapshots();render();initRecovery();initVersionHistory();
+</script>
+
+<script id="v31-ui-script" nonce="tent-card-v3962">
+(()=>{
+  "use strict";
+  const resizer=document.getElementById("splitResizer");
+  const root=document.documentElement;
+  const SIDEBAR_KEY="tentCardSidebarWidth"; const OLD_SIDEBAR_KEY="tentCardV392SidebarWidth";
+  const DEFAULT_WIDTH=430;
+  const clampWidth=v=>Math.max(330,Math.min(620,Number(v)||DEFAULT_WIDTH));
+  const setWidth=v=>{
+    const width=clampWidth(v);
+    root.style.setProperty("--sidebar-width",width+"px");
+    try{localStorage.setItem(SIDEBAR_KEY,String(width));}catch(_){}
+  };
+  try{
+    const stored=localStorage.getItem(SIDEBAR_KEY)||localStorage.getItem(OLD_SIDEBAR_KEY);
+    if(stored)setWidth(stored);
+  }catch(_){}
+  let resizing=false;
+  if(resizer){
+    const begin=e=>{
+      if(window.matchMedia("(max-width:980px)").matches)return;
+      resizing=true;
+      resizer.classList.add("active");
+      document.body.classList.add("resizing");
+      resizer.setPointerCapture?.(e.pointerId);
+      e.preventDefault();
+    };
+    const move=e=>{
+      if(!resizing)return;
+      const main=document.querySelector(".main");
+      if(!main)return;
+      const rect=main.getBoundingClientRect();
+      setWidth(e.clientX-rect.left);
+    };
+    const end=()=>{
+      if(!resizing)return;
+      resizing=false;
+      resizer.classList.remove("active");
+      document.body.classList.remove("resizing");
+    };
+    resizer.addEventListener("pointerdown",begin);
+    window.addEventListener("pointermove",move);
+    window.addEventListener("pointerup",end);
+    window.addEventListener("pointercancel",end);
+    resizer.addEventListener("dblclick",()=>setWidth(DEFAULT_WIDTH));
+    resizer.addEventListener("keydown",e=>{
+      const current=parseFloat(getComputedStyle(root).getPropertyValue("--sidebar-width"))||DEFAULT_WIDTH;
+      if(e.key==="ArrowLeft"){e.preventDefault();setWidth(current-10);}
+      if(e.key==="ArrowRight"){e.preventDefault();setWidth(current+10);}
+      if(e.key==="Home"){e.preventDefault();setWidth(DEFAULT_WIDTH);}
+    });
+  }
+  document.querySelectorAll("[data-jump]").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const section=document.getElementById(btn.dataset.jump);
+      if(!section)return;
+      section.open=true;
+      section.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

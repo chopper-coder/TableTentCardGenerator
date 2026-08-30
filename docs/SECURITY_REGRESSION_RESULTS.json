@@ -1,0 +1,257 @@
+[
+  {
+    "name": "Chromium boot",
+    "ok": true,
+    "detail": "桌上立牌產生器 V3.9.6.2｜Security Hardening Edition"
+  },
+  {
+    "name": "startup JS errors",
+    "ok": true,
+    "detail": []
+  },
+  {
+    "name": "XSS image URI rejected",
+    "ok": true,
+    "detail": {
+      "m": "",
+      "v": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Wl0gAAAAASUVORK5CYII="
+    }
+  },
+  {
+    "name": "valid PNG accepted",
+    "ok": true,
+    "detail": "data:image/png;base64,iVBORw0K"
+  },
+  {
+    "name": "malicious project cannot inject attributes/script",
+    "ok": true,
+    "detail": {
+      "xss": 0,
+      "onerror": 0,
+      "pwned": 0,
+      "id": "id-1788073568842-917f0aa46acfb",
+      "font": "\"Microsoft JhengHei\",\"Noto Sans TC\",sans-serif",
+      "image": "",
+      "base": "",
+      "fmtId": "id-1788073568843-46389704937ea8",
+      "fmtImage": "",
+      "fmtFont": "\"Microsoft JhengHei\",\"Noto Sans TC\",sans-serif",
+      "style": {
+        "id": "id-1788073568843-97adde4a38fe38",
+        "name": "evilstyle",
+        "product": "paper",
+        "paperPerPage": 1,
+        "paperSizeMode": "custom",
+        "paperCustom": {
+          "w": 190,
+          "h": 92
+        },
+        "size": "130x70",
+        "customSize": {
+          "w": 190,
+          "h": 120
+        },
+        "sizeLabel": "",
+        "colors": {
+          "name": "#111111",
+          "title": "#111111",
+          "unit": "#333333"
+        }
+      }
+    }
+  },
+  {
+    "name": "restored IDs/fonts/images/style are normalized",
+    "ok": true,
+    "detail": {
+      "xss": 0,
+      "onerror": 0,
+      "pwned": 0,
+      "id": "id-1788073568842-917f0aa46acfb",
+      "font": "\"Microsoft JhengHei\",\"Noto Sans TC\",sans-serif",
+      "image": "",
+      "base": "",
+      "fmtId": "id-1788073568843-46389704937ea8",
+      "fmtImage": "",
+      "fmtFont": "\"Microsoft JhengHei\",\"Noto Sans TC\",sans-serif",
+      "style": {
+        "id": "id-1788073568843-97adde4a38fe38",
+        "name": "evilstyle",
+        "product": "paper",
+        "paperPerPage": 1,
+        "paperSizeMode": "custom",
+        "paperCustom": {
+          "w": 190,
+          "h": 92
+        },
+        "size": "130x70",
+        "customSize": {
+          "w": 190,
+          "h": 120
+        },
+        "sizeLabel": "",
+        "colors": {
+          "name": "#111111",
+          "title": "#111111",
+          "unit": "#333333"
+        }
+      }
+    }
+  },
+  {
+    "name": "CSP defense blocks raw inline onerror",
+    "ok": true,
+    "detail": 0
+  },
+  {
+    "name": "valid PNG restore/render works",
+    "ok": true,
+    "detail": {
+      "state": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Wl0gAAAAASUVORK5CYII=",
+      "dom": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Wl0gAAAAASUVORK5CYII="
+    }
+  },
+  {
+    "name": "archive/image size and MIME limits enforced",
+    "ok": true,
+    "detail": {
+      "zip": "專案 ZIP超過 20 MB 安全上限，請縮小檔案後再試。",
+      "img": "圖片超過 12 MB 安全上限，請先縮小圖片。",
+      "svg": "只接受 PNG、JPG/JPEG、WebP、GIF 圖片。"
+    }
+  },
+  {
+    "name": "oversized ZIP entry rejected pre-inflate",
+    "ok": true,
+    "detail": {
+      "rejected": true,
+      "called": false,
+      "msg": "project.json 解壓後超過安全上限。"
+    }
+  },
+  {
+    "name": "Excel sample regression",
+    "ok": true,
+    "detail": {
+      "total": 4,
+      "valid": 4,
+      "blank": 0
+    }
+  },
+  {
+    "name": "clear all -> 1/A4",
+    "ok": true,
+    "detail": {
+      "product": "paper",
+      "paperPerPage": 1,
+      "paperSizeMode": "auto",
+      "paperCustom": {
+        "w": 190,
+        "h": 89
+      },
+      "size": "130x70",
+      "customSize": {
+        "w": 130,
+        "h": 70
+      },
+      "printScope": "all",
+      "showGuides": true,
+      "layoutLock": false,
+      "imageScope": "current",
+      "glueHeight": 10,
+      "showGlueText": true,
+      "baseMode": "text",
+      "baseText": "活動名稱",
+      "baseLogoData": "",
+      "category": "meeting",
+      "performanceMode": "auto",
+      "zoom": 0.58,
+      "search": "",
+      "people": [
+        {
+          "id": "id-1788073569382-e1df699e2f0e58",
+          "name": "",
+          "title": "",
+          "unit": "",
+          "template": "plain",
+          "fonts": {
+            "name": "\"Microsoft JhengHei\",\"Noto Sans TC\",sans-serif",
+            "title": "\"Microsoft JhengHei\",\"Noto Sans TC\",sans-serif",
+            "unit": "\"Microsoft JhengHei\",\"Noto Sans TC\",sans-serif"
+          },
+          "weights": {
+            "name": 900,
+            "title": 700,
+            "unit": 500
+          },
+          "colors": {
+            "name": "#111111",
+            "title": "#111111",
+            "unit": "#333333"
+          },
+          "borderColor": "#777777",
+          "borderWidth": 0.4,
+          "sizes": {
+            "name": 54,
+            "title": 24,
+            "unit": 18,
+            "image": 18
+          },
+          "pos": {
+            "name": {
+              "x": 50,
+              "y": 35
+            },
+            "title": {
+              "x": 50,
+              "y": 52
+            },
+            "unit": {
+              "x": 50,
+              "y": 69
+            },
+            "image": {
+              "x": 85,
+              "y": 20
+            }
+          },
+          "imageData": "",
+          "imageMode": "foreground",
+          "imageFit": "cover",
+          "imageOpacity": 1,
+          "imageRotation": 0,
+          "imageBrightness": 100,
+          "imageBlur": 0,
+          "imageOverlay": 0
+        }
+      ],
+      "activeId": "id-1788073569382-e1df699e2f0e58"
+    }
+  },
+  {
+    "name": "DOM dimensions 190×89 after clear",
+    "ok": true,
+    "detail": [
+      [
+        "190",
+        "89"
+      ],
+      [
+        "190",
+        "89"
+      ]
+    ]
+  },
+  {
+    "name": "pre-PDF safety still warns",
+    "ok": true,
+    "detail": [
+      "第 1 張（測試）：姓名靠近裁切／安全邊界"
+    ]
+  },
+  {
+    "name": "dead fold/production CSS removed",
+    "ok": true,
+    "detail": true
+  }
+]
